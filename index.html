@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>نوبت‌دهی آرایشگاه</title>
+<title>سالن آرایش حمید</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d0d0d">
 <link rel="icon" href="icon-192.png">
@@ -169,6 +169,8 @@
   .nextbox .chk{margin-top:0;font-weight:700;color:var(--gold)}
   .nextline{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px}
   .nextline input{width:76px;text-align:center;padding:9px}
+  select{width:100%;padding:12px 10px;font:inherit;font-size:16px;color:var(--cream);background:var(--ink);border:1px solid var(--line);border-radius:10px;appearance:auto}
+  .nextline select{flex:1;width:auto;padding:9px 8px}
   .nextbox small{display:block;margin-top:10px;font-size:13px;color:var(--cream);line-height:1.7}
   .toast{position:fixed;left:14px;right:14px;bottom:calc(80px + env(safe-area-inset-bottom));max-width:492px;margin:0 auto;z-index:20;background:var(--gold);color:#16130a;font-weight:700;font-size:14px;line-height:1.7;padding:12px 16px;border-radius:12px;box-shadow:0 6px 24px #000a;text-align:center}
   .slot .time{flex-direction:column;gap:1px}
@@ -202,7 +204,7 @@
         <circle cx="17" cy="42" r="3.2"/><circle cx="35" cy="42" r="3.2"/>
       </g>
     </svg>
-    <div><h1>نوبت‌دهی آرایشگاه</h1><p>نوبت، مشتری، حضور و درآمد روزانه</p></div>
+    <div><h1>سالن آرایش حمید</h1><p>نوبت، مشتری، حضور و درآمد روزانه</p></div>
   </header>
 
   <!-- روز -->
@@ -296,6 +298,10 @@
     <div class="sugg" id="sugg" hidden></div>
     <label class="l" for="bPhone">شماره موبایل</label>
     <input type="tel" id="bPhone" class="ltr" inputmode="tel" autocomplete="off" maxlength="15" placeholder="09...">
+    <div id="moveRow" hidden>
+      <label class="l" for="bMoveTime">ساعت این نوبت (برای جابه‌جایی همین روز)</label>
+      <select id="bMoveTime"></select>
+    </div>
     <label class="chk" id="bRegRow"><input type="checkbox" id="bReg" checked> ذخیره در مشتری‌های ثابت</label>
 
     <div class="seg">
@@ -310,6 +316,7 @@
     <div class="nextbox" id="nextRow" hidden>
       <label class="chk"><input type="checkbox" id="bNext" checked> ثبت خودکار نوبت بعدی</label>
       <div class="nextline"><span>بعد از</span><input type="text" id="bDays" class="ltr" inputmode="numeric" maxlength="3" autocomplete="off"><span>روز</span></div>
+      <div class="nextline"><span>ساعت</span><select id="bNextTime" aria-label="ساعت نوبت بعدی"></select></div>
       <small id="nextPreview"></small>
       <button type="button" class="nsms" id="smsToggle2">✉ ارسال پیامک نوبت بعدی</button>
       <div id="smsBox2" hidden>
@@ -414,10 +421,10 @@ const WD=["شنبه","یکشنبه","دوشنبه","سه‌شنبه","چهارش
 const WD_SHORT=["ش","ی","د","س","چ","پ","ج"];
 const STEP=45;
 const KEY="barber-v2";
-const DEFAULT_TPL_NEXT="سلام {نام} عزیز\nنوبت بعدی شما در آرایشگاه حمید، {روز} {تاریخ} ساعت {ساعت} ثبت شد. منتظر شما هستیم.";
-const DEFAULT_TPL_REMIND="سلام {نام} عزیز\nیادآوری نوبت شما در آرایشگاه حمید: {روز} {تاریخ} ساعت {ساعت}. منتظر شما هستیم.";
+const DEFAULT_TPL_NEXT="سلام {نام} عزیز\nنوبت بعدی شما در سالن آرایش حمید، {روز} {تاریخ} ساعت {ساعت} ثبت شد. منتظر شما هستیم.";
+const DEFAULT_TPL_REMIND="سلام {نام} عزیز\nیادآوری نوبت شما در سالن آرایش حمید: {روز} {تاریخ} ساعت {ساعت}. منتظر شما هستیم.";
 const DEF_HOURS={base:{start:"09:45",end:"21:30"},sp:{on:true,month:12,from:15,start:"07:00",end:"02:00"}};
-const DEFAULT_TPL="سلام {نام} عزیز\nنوبت شما در آرایشگاه حمید، {روز} {تاریخ} ساعت {ساعت} ثبت شد. منتظر شما هستیم.";
+const DEFAULT_TPL="سلام {نام} عزیز\nنوبت شما در سالن آرایش حمید، {روز} {تاریخ} ساعت {ساعت} ثبت شد. منتظر شما هستیم.";
 
 const fa=s=>String(s).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
 const en=s=>String(s).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
@@ -458,7 +465,8 @@ async function load(){
     let raw=null;
     if(window.storage){ const r=await window.storage.get(KEY); raw=r.value; }
     else if(typeof localStorage!=="undefined"){ raw=localStorage.getItem(KEY); }
-    if(raw){ const d=JSON.parse(raw); S.bookings=d.bookings||{}; S.customers=d.customers||[]; S.settings=Object.assign(S.settings,d.settings||{}); }
+    if(raw){ const d=JSON.parse(raw); S.bookings=d.bookings||{}; S.customers=d.customers||[]; S.settings=Object.assign(S.settings,d.settings||{});
+      ["tpl","tplNext","tplRemind"].forEach(k=>{ if(typeof S.settings[k]==="string")S.settings[k]=S.settings[k].split("در آرایشگاه حمید").join("در سالن آرایش حمید"); }); }
   }catch(e){}
 }
 async function save(){
@@ -584,7 +592,7 @@ $("mNext").onclick=()=>{cal.jm++; if(cal.jm>12){cal.jm=1;cal.jy++;} renderCal();
 $("cSearch").oninput=renderCust;
 
 /* ---------- شیت نوبت ---------- */
-let editSlot=null, bStatus="", pickedId=null, msgEdited=false, editLink=null;
+let editSlot=null, bStatus="", pickedId=null, msgEdited=false, editLink=null, nextPickMin=null;
 const bName=$("bName"), bPhone=$("bPhone"), bPrice=$("bPrice"), bMsg=$("bMsg");
 
 function openBook(i){
@@ -594,7 +602,8 @@ function openBook(i){
   bStatus=v?(v.s||""):"";
   bPrice.value=v&&v.price?money(v.price):"";
   $("bReg").checked=true;
-  editLink=v&&v.next?v.next:null;
+  editLink=v&&v.next?v.next:null; nextPickMin=null;
+  buildMove(v);
   $("bNext").checked=editLink?true:S.settings.autoNext!==false;
   $("bDays").value=fa(S.settings.nextDays||20);
   $("bRegRow").hidden=!!v;
@@ -613,8 +622,35 @@ function paintStatus(){
   nextPreview();
 }
 const nextDays=()=>Math.min(365,parseInt(digits($("bDays").value))||0);
-function nextPreview(){
+const optHTML=(sel,list)=>{sel.innerHTML="";list.forEach(o=>{const e=document.createElement("option");e.value=o.v;e.textContent=o.t;if(o.dis)e.disabled=true;sel.appendChild(e);});};
+/* جابه‌جایی ساعت همین نوبت (فقط برای نوبت ثبت‌شده) */
+function buildMove(v){
+  $("moveRow").hidden=!v; if(!v)return;
+  const sc=sched(cur), day=dayB(iso(cur)); let count=sc.count; for(const k in day)count=Math.max(count,+k+1);
+  const list=[]; for(let i=0;i<count;i++)list.push({v:i,t:slotLabel(i)+((day[i]&&i!==editSlot)?" (پر)":""),dis:!!(day[i]&&i!==editSlot)});
+  optHTML($("bMoveTime"),list); $("bMoveTime").value=String(editSlot);
+}
+/* انتخاب ساعت نوبت بعدی: ساعت‌های همان روز هدف؛ پیش‌فرض نزدیک‌ترین ساعت خالی به ساعت فعلی */
+function buildNextTimes(){
+  const sel=$("bNextTime"), n=nextDays(), prev=nextPickMin;
+  if(!$("bNext").checked||bStatus!=="came"||n<1){sel.innerHTML="";return;}
+  const d=addDays(cur,n), k=iso(d), sc=sched(d), day=dayB(k);
+  const own=editLink&&editLink.k===k?editLink.s:-1;
+  const list=[]; let freeCount=0;
+  for(let i=0;i<sc.count;i++){const busy=day[i]&&i!==own;if(!busy)freeCount++;list.push({v:i,t:slotLabel(i,d)+(busy?" (پر)":""),dis:!!busy});}
+  if(!freeCount){optHTML(sel,[{v:"",t:"این روز پر است؛ نزدیک‌ترین روز بعد"}]);return;}
+  optHTML(sel,list);
+  let pick=-1;
+  if(prev!=null){const i=Math.round((prev-sc.start)/STEP);if(i>=0&&i<sc.count&&sc.start+i*STEP===prev&&(!day[i]||i===own))pick=i;}
+  if(pick<0&&own>=0)pick=own;
+  if(pick<0){const pm=slotMin(editSlot),pref=Math.min(sc.count-1,Math.max(0,Math.round((pm-sc.start)/STEP)));
+    for(let o=0;o<sc.count&&pick<0;o++)for(const x of (o===0?[pref]:[pref+o,pref-o]))if(x>=0&&x<sc.count&&(!day[x]||x===own)){pick=x;break;}}
+  sel.value=String(pick);
+}
+$("bNextTime").addEventListener("change",()=>{const v=$("bNextTime").value;const n=nextDays();nextPickMin=v===""?null:sched(addDays(cur,n)).start+parseInt(v)*STEP;nextPreview(true);});
+function nextPreview(keepSel){
   const n=nextDays(), el=$("nextPreview");
+  if(!keepSel)buildNextTimes();
   if(!$("bNext").checked||bStatus!=="came"){el.textContent="";refreshMsg2();return;}
   if(n<1){el.textContent="تعداد روز را وارد کن.";refreshMsg2();return;}
   const t=nextTarget();
@@ -683,8 +719,8 @@ const bMsg2=$("bMsg2"); let msg2Edited=false;
 function nextTarget(){
   const n=nextDays();
   if(bStatus!=="came"||!$("bNext").checked||n<1)return null;
-  const d=addDays(cur,n);
-  if(editLink){ const ob=(S.bookings[editLink.k]||{})[editLink.s]; if(ob&&ob.auto&&editLink.k===iso(d))return {d,i:editLink.s}; }
+  const d=addDays(cur,n), v=$("bNextTime").value;
+  if(v!==""&&!isNaN(parseInt(v)))return {d,i:parseInt(v)};
   const f=findFree(d,slotMin(editSlot)); return f?{d:f.d,i:f.i}:null;
 }
 function refreshMsg2(){
@@ -722,7 +758,14 @@ async function saveBook(){
   const price=bStatus==="came"?(parseInt(digits(bPrice.value))||0):0;
   const key=iso(cur); S.bookings[key]=S.bookings[key]||{};
   const obj={n,p,s:bStatus,price};
-  S.bookings[key][editSlot]=obj;
+  const mv=$("moveRow").hidden?editSlot:(parseInt($("bMoveTime").value)||0);
+  const old=S.bookings[key][editSlot];
+  if(old){ if(old.auto)obj.auto=true; if(old.rem)obj.rem=true; }
+  if(mv!==editSlot){
+    delete S.bookings[key][editSlot];
+    for(const dk in S.bookings)for(const si in S.bookings[dk]){const b=S.bookings[dk][si];if(b.next&&b.next.k===key&&b.next.s===editSlot)b.next.s=mv;}
+  }
+  S.bookings[key][mv]=obj; const tgt=nextTarget();
   if(price)S.settings.lastPrice=price;
   let msg="";
   const days=nextDays(), wantNext=bStatus==="came"&&$("bNext").checked&&days>=1;
@@ -732,18 +775,18 @@ async function saveBook(){
     const ob=(S.bookings[editLink.k]||{})[editLink.s];
     if(ob&&ob.auto){
       if(!ob.s){
-        if(wantNext&&editLink.k===iso(addDays(cur,days))){obj.next=editLink;create=false;}
-        else removeBooking(editLink.k,editLink.s);
+        if(wantNext&&tgt&&editLink.k===iso(tgt.d)&&editLink.s===tgt.i){obj.next=editLink;create=false;}
+        else{ removeBooking(editLink.k,editLink.s); delete obj.next; }
       }else{obj.next=editLink;create=false;}
     }
   }
   if(create){
-    const f=findFree(addDays(cur,days),slotMin(editSlot));
+    const f=tgt?{d:tgt.d,k:iso(tgt.d),i:tgt.i}:null;
     if(f){
       S.bookings[f.k]=S.bookings[f.k]||{};
       S.bookings[f.k][f.i]={n,p,s:"",price:0,auto:true};
       obj.next={k:f.k,s:f.i};
-      msg="نوبت بعدی "+n+" ثبت شد: "+WD[wdIdx(f.d)]+" "+jText(f.d)+"، ساعت "+slotLabel(f.i,f.d)+(Math.abs(slotMin(f.i,f.d)%1440-slotMin(editSlot)%1440)>=1||iso(f.d)!==iso(addDays(cur,days))?" (نزدیک‌ترین ساعت خالی انتخاب شد)":"");
+      msg="نوبت بعدی "+n+" ثبت شد: "+WD[wdIdx(f.d)]+" "+jText(f.d)+"، ساعت "+slotLabel(f.i,f.d)+(iso(f.d)!==iso(addDays(cur,days))?" (روز دلخواه پر بود)":"");
     }else msg="جای خالی برای نوبت بعدی پیدا نشد.";
   }
   if($("bReg").checked&&!$("bRegRow").hidden){
