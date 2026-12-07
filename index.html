@@ -194,6 +194,23 @@
   .bdrow:last-child{border-bottom:none}
   .bdrow .t{flex:1;min-width:0} .bdrow small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
   .bdrow a{flex:none;padding:8px 12px;border-radius:10px;background:var(--gold);color:#16130a;font-weight:800;text-decoration:none;font-size:13px}
+  .svchips{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px}
+  .svchips button{padding:11px 6px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:14px;font-weight:700;color:var(--cream)}
+  .svchips button.on{background:var(--gold);border-color:var(--gold);color:#16130a}
+  .pricebtn{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:6px;padding:13px 14px;border-radius:10px;border:1px solid var(--gold-soft);background:var(--ink);color:var(--gold);font-size:17px;font-weight:800}
+  .pricebtn i{font-style:normal;font-size:14px;color:var(--muted)}
+  #pricePanel{margin-top:8px;padding:10px;border:1px dashed var(--gold-soft);border-radius:12px}
+  .priceline{display:flex;gap:8px}.priceline input{flex:1;min-width:0}
+  .priceok{flex:none;padding:0 18px;border-radius:10px;border:none;background:var(--gold);color:#16130a;font-weight:800;font-size:15px}
+  .av{flex:none;border-radius:50%;background:var(--panel2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:800;border:1px solid var(--gold-soft);overflow:hidden}
+  .photorow{display:flex;align-items:center;gap:14px;margin:6px 0 4px}
+  .photorow .btns{display:flex;flex-direction:column;gap:6px}
+  .photorow label.pbtn,.photorow button{padding:9px 14px;border-radius:10px;border:1px solid var(--gold-soft);background:transparent;color:var(--gold);font-size:13px;font-weight:700;cursor:pointer;text-align:center}
+  .phrow{display:flex;gap:8px;margin-top:8px}.phrow input{flex:1;min-width:0}
+  .phrow button{flex:none;width:44px;border-radius:10px;border:1px solid var(--danger);background:transparent;color:var(--danger);font-size:20px}
+  .addph{margin-top:8px;width:100%;padding:10px;border-radius:10px;border:1px dashed var(--gold-soft);background:transparent;color:var(--gold);font-size:14px;font-weight:700}
+  .slot .sv{font-size:12px;color:var(--gold);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .slot.came .sv{color:#3d3310}
   .nextbox{margin-top:14px;border:1px solid var(--gold-soft);border-radius:12px;padding:12px;background:#1a1608}
   .nextbox .chk{margin-top:0;font-weight:700;color:var(--gold)}
   .nextline{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px}
@@ -252,6 +269,7 @@
       <div class="mid"><h2 id="dTitle"></h2><small id="dSub"></small><button class="pill" id="goToday" hidden>برگشت به امروز</button></div>
       <button class="arrow" id="wNext" aria-label="هفته بعد">‹</button>
     </div>
+    <div class="card" id="bdBanner" hidden style="margin:0 0 12px;border-color:var(--gold)"></div>
     <div class="week" id="week"></div>
     <div class="stats" id="stats"></div>
     <button class="remind" id="remBtn">✉ پیامک یادآوری نوبت‌های فردا <i id="remCnt"></i></button>
@@ -298,6 +316,13 @@
     </div>
 
     <div class="card">
+      <h3>اعلان تولد مشتری‌ها</h3>
+      <p>با فعال‌کردن اعلان، توی روز تولد هر مشتری یه اعلان «امروز تولد … است» میاد. اعلان وقتی برنامه رو باز می‌کنی حتماً نشون داده می‌شه؛ بدون باز کردن برنامه هم تلاش می‌کنه، ولی این بخش به گوشی و تنظیمات باتری بستگی داره. همیشه بالای صفحه «نوبت‌ها» هم تولدهای امروز نشون داده می‌شه.</p>
+      <div class="row2"><button id="ntBtn">فعال‌سازی اعلان تولد</button></div>
+      <p id="ntSt" style="margin-top:8px;color:var(--cream)"></p>
+    </div>
+
+    <div class="card">
       <h3>متن پیامک تبریک تولد</h3>
       <p>برای مشتری‌هایی که تاریخ تولدشون ثبت شده. بخش <b>{نام}</b> خودکار پر می‌شه.</p>
       <textarea id="tplBd" rows="3"></textarea>
@@ -337,6 +362,7 @@
     <div class="stats" id="rStats"></div>
     <div class="sortbar"><button id="sInc" class="on">رتبه‌بندی بر اساس درآمد</button><button id="sVis">رتبه‌بندی بر اساس دفعات</button></div>
     <div id="rTable"></div>
+    <div id="rSv"></div>
     <p class="hint">روی هر مشتری بزن تا پروفایلش باز بشه</p>
   </section>
 </div>
@@ -368,11 +394,19 @@
       <button id="bCame">آمد ✓</button>
       <button id="bNo">نیامد ✗</button>
     </div>
+    <div id="svRow" hidden>
+      <label class="l">خدمات انجام‌شده (می‌تونی چندتا انتخاب کنی)</label>
+      <div class="svchips" id="svChips"></div>
+    </div>
     <div id="priceRow" hidden>
-      <label class="l">هزینه پیرایش (هزار تومان)</label>
-      <div class="chips" id="priceChips"></div>
-      <label class="l" for="bPrice">یا مبلغ دلخواه (تومان) — هر مقدار بیشتر یا کمتر</label>
-      <input type="text" id="bPrice" class="ltr" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۲۵۰,۰۰۰">
+      <label class="l">هزینه پیرایش</label>
+      <button type="button" class="pricebtn" id="priceBtn"><span id="priceTxt">انتخاب مبلغ</span><i>▾</i></button>
+      <div id="pricePanel" hidden>
+        <label class="l" style="margin-top:0">گزینه‌های سریع (هزار تومان)</label>
+        <div class="chips" id="priceChips"></div>
+        <label class="l" for="bPrice">یا مبلغ دلخواه (تومان) — هر مقدار بیشتر یا کمتر</label>
+        <div class="priceline"><input type="text" id="bPrice" class="ltr" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۲۵۰,۰۰۰"><button type="button" class="priceok" id="priceOk">تأیید</button></div>
+      </div>
     </div>
 
     <div class="nextbox" id="nextRow" hidden>
@@ -426,6 +460,10 @@
 <div class="veil" id="cVeil" role="dialog" aria-modal="true" aria-labelledby="cTitleSheet">
   <div class="sheet">
     <h2 id="cTitleSheet">مشتری ثابت</h2>
+    <div class="photorow">
+      <div class="av" id="cAvatar" style="width:72px;height:72px;font-size:30px"></div>
+      <div class="btns"><label class="pbtn" for="cPhoto">افزودن / تغییر عکس</label><input type="file" id="cPhoto" accept="image/*" hidden><button type="button" id="cPhotoDel">حذف عکس</button></div>
+    </div>
     <div id="cProfile" hidden>
       <div class="pstats" id="pStats"></div>
       <details class="card" id="pYearBox" style="margin:8px 0 0;padding:10px 12px"><summary>درآمد هر ماه (امسال)</summary><div class="vlist" id="pYear" style="margin-top:8px"></div></details>
@@ -435,6 +473,8 @@
     <input type="text" id="cName" autocomplete="off" maxlength="40">
     <label class="l" for="cPhone">شماره موبایل</label>
     <input type="tel" id="cPhone" class="ltr" inputmode="tel" autocomplete="off" maxlength="15" placeholder="09...">
+    <div id="cExtra"></div>
+    <button type="button" class="addph" id="cAddPh">+ شماره موبایل دیگر (خط دوم)</button>
     <label class="l">تاریخ تولد (شمسی، اختیاری)</label>
     <div class="hrow" style="margin:0"><select id="cBdM" style="flex:1"></select><input type="text" id="cBdD" class="ltr" inputmode="numeric" maxlength="2" placeholder="روز" style="width:80px;text-align:center"></div>
     <a class="go off" id="cBdSms" href="#" style="margin-top:12px">🎂 ارسال پیامک تبریک تولد</a>
@@ -492,6 +532,9 @@ const WD_SHORT=["ش","ی","د","س","چ","پ","ج"];
 const STEP=45;
 const KEY="barber-v2";
 const DEFAULT_TPL_NEXT="سلام {نام} عزیز\nنوبت بعدی شما در سالن آرایش حمید، {روز} {تاریخ} ساعت {ساعت} ثبت شد. منتظر شما هستیم.";
+const SERVICES=[["hair","اصلاح مو"],["face","اصلاح صورت"],["both","مو و صورت"],["dry","سشوار"],["wash","شستشو"],["skin","خدمات پوستی"]];
+const svName=k=>(SERVICES.find(x=>x[0]===k)||[0,k])[1];
+const custPhones=c=>[c.p].concat(c.ps||[]).filter(x=>digits(x||"").length>0);
 const DEFAULT_TPL_BD="سلام {نام} عزیز\nتولدت مبارک! آرزوی سلامتی و شادی برات داریم.\nسالن آرایش حمید";
 const DEFAULT_TPL_REMIND="سلام {نام} عزیز\nیادآوری نوبت شما در سالن آرایش حمید: {روز} {تاریخ} ساعت {ساعت}. منتظر شما هستیم.";
 const DEF_HOURS={base:{start:"09:45",end:"21:30"},sp:{on:true,month:12,from:15,start:"07:00",end:"02:00"}};
@@ -542,7 +585,7 @@ async function load(){
 }
 async function save(){
   try{
-    const s=JSON.stringify(S);
+    const s=JSON.stringify(S); syncBdToSW();
     if(window.storage){ const r=await window.storage.set(KEY,s); if(!r)throw 0; }
     else if(typeof localStorage!=="undefined"){ localStorage.setItem(KEY,s); }
     else throw 0;
@@ -557,6 +600,7 @@ function dayStats(key){
 
 /* ---------- نمایش روز ---------- */
 function renderDay(){
+  renderBdBanner();
   const j=toJ(cur);
   $("dTitle").textContent=WD[wdIdx(cur)]+" "+fa(j.jd)+" "+MONTHS[j.jm-1]+" "+fa(j.jy);
   $("dSub").textContent=[sameDay(cur,today)?"امروز":"",isSpecial(cur)?"ساعت کاری ویژه":""].filter(Boolean).join(" · ").replace(" · ","، ");
@@ -588,13 +632,13 @@ function renderDay(){
     const v=d[i], b=document.createElement("button");
     b.className="slot"+(v?(v.s==="came"?" came":v.s==="no"?" no":" pend"):"");
     let h='<span class="time">'+slotTime(i)+(slotMin(i)>=1440?'<small>بامداد</small>':'')+'</span><span class="who">';
-    h+=v?'<span class="n"></span>'+(v.p?'<span class="p"></span>':''):'<span class="empty">خالی</span>';
+    h+=v?'<span class="n"></span>'+(v.p?'<span class="p"></span>':'')+((v.sv&&v.sv.length)?'<span class="sv"></span>':''):'<span class="empty">خالی</span>';
     h+='</span>';
     if(v&&v.s==="came")h+='<span class="tag">'+money(v.price||0)+' ت</span>';
     if(v&&v.s==="no")h+='<span class="tag">نیامد</span>';
     if(v&&v.auto&&!v.s)h+='<span class="tag" style="background:var(--panel2);color:var(--gold)">خودکار</span>';
     b.innerHTML=h;
-    if(v){ b.querySelector(".n").textContent=v.n; if(v.p)b.querySelector(".p").textContent=v.p; }
+    if(v){ b.querySelector(".n").textContent=v.n; if(v.p)b.querySelector(".p").textContent=v.p; if(v.sv&&v.sv.length)b.querySelector(".sv").textContent=v.sv.map(svName).join("، "); }
     b.onclick=()=>openBook(i);
     el.appendChild(b);
   }
@@ -623,10 +667,12 @@ function renderCal(){
 }
 
 /* ---------- مشتریان ---------- */
+function avatar(c,size){const d=document.createElement("div");d.className="av";d.style.width=d.style.height=size+"px";d.style.fontSize=Math.round(size*.42)+"px";
+  if(c&&c.photo)d.style.backgroundImage="url("+c.photo+")"; else d.textContent=((c&&c.n)||"؟").trim().charAt(0);return d;}
 function renderCust(){
   renderBd();
   const q=norm($("cSearch").value), qd=digits($("cSearch").value);
-  const list=S.customers.filter(c=>!q||norm(c.n).includes(q)||(qd&&digits(c.p).includes(qd)))
+  const list=S.customers.filter(c=>!q||norm(c.n).includes(q)||(qd&&custPhones(c).some(x=>digits(x).includes(qd))))
     .sort((a,b)=>a.n.localeCompare(b.n,"fa"));
   const el=$("cList"); el.innerHTML="";
   if(!list.length){
@@ -636,13 +682,15 @@ function renderCust(){
   }
   list.forEach(c=>{
     const r=document.createElement("div"); r.className="cust";
+    r.appendChild(avatar(c,44));
     const b=document.createElement("button");
     b.style.cssText="flex:1;min-width:0;background:none;border:none;text-align:right";
     b.innerHTML='<div class="info"><div class="n"></div><div class="p"></div></div>';
-    b.querySelector(".n").textContent=c.n; b.querySelector(".p").textContent=c.p||"بدون شماره";
+    const phs=custPhones(c);
+    b.querySelector(".n").textContent=c.n; b.querySelector(".p").textContent=phs.join("  ،  ")||"بدون شماره";
     b.onclick=()=>openCust(c.id);
     r.appendChild(b);
-    if(c.p){ const a=document.createElement("a"); a.className="call"; a.href="tel:"+digits(c.p); a.setAttribute("aria-label","تماس با "+c.n); a.textContent="☎"; r.appendChild(a); }
+    phs.slice(0,2).forEach(ph=>{ const a=document.createElement("a"); a.className="call"; a.href="tel:"+digits(ph); a.setAttribute("aria-label","تماس با "+c.n+" "+ph); a.textContent="☎"; r.appendChild(a); });
     el.appendChild(r);
   });
 }
@@ -664,6 +712,7 @@ $("mNext").onclick=()=>{cal.jm++; if(cal.jm>12){cal.jm=1;cal.jy++;} renderCal();
 $("cSearch").oninput=renderCust;
 
 /* ---------- شیت نوبت ---------- */
+let bSv=new Set();
 let editSlot=null, bStatus="", pickedId=null, msgEdited=false, editLink=null, nextPickMin=null;
 const bName=$("bName"), bPhone=$("bPhone"), bPrice=$("bPrice"), bMsg=$("bMsg");
 
@@ -672,7 +721,8 @@ function openBook(i){
   $("bTitle").textContent=WD[wdIdx(cur)]+" "+jText(cur)+"، ساعت "+slotLabel(i);
   bName.value=v?v.n:""; bPhone.value=v?v.p:"";
   bStatus=v?(v.s||""):"";
-  bPrice.value=v&&v.price?money(v.price):"";
+  bPrice.value=v&&v.price?money(v.price):""; $("pricePanel").hidden=true;
+  bSv=new Set(v&&v.sv?v.sv:[]);
   $("bReg").checked=true;
   editLink=v&&v.next?v.next:null; nextPickMin=null;
   buildMove(v);
@@ -689,7 +739,7 @@ function closeBook(){ $("bVeil").classList.remove("open"); editSlot=null; }
 function paintStatus(){
   $("bCame").className=bStatus==="came"?"on came":"";
   $("bNo").className=bStatus==="no"?"on no":"";
-  $("priceRow").hidden=bStatus!=="came"; paintChips();
+  $("priceRow").hidden=bStatus!=="came"; $("svRow").hidden=bStatus!=="came"; paintChips(); paintSv();
   $("nextRow").hidden=bStatus!=="came";
   nextPreview();
 }
@@ -752,27 +802,35 @@ function findFree(date,prefMin){
 $("bCame").onclick=()=>{
   bStatus=bStatus==="came"?"":"came";
   if(bStatus==="came"&&!bPrice.value&&S.settings.lastPrice)bPrice.value=money(S.settings.lastPrice);
-  paintStatus(); if(bStatus==="came")setTimeout(()=>bPrice.focus(),30);
+  paintStatus();
 };
 $("bNo").onclick=()=>{ bStatus=bStatus==="no"?"":"no"; paintStatus(); };
 bPrice.addEventListener("input",()=>{const d=digits(bPrice.value);bPrice.value=d?money(d):"";paintChips();});
 /* گزینه‌های سریع مبلغ: ۳۰۰ تا ۱۰۰۰ هزار تومان، هر ۵۰ تا */
 (function(){const box=$("priceChips");for(let v=300000;v<=1000000;v+=50000){const b=document.createElement("button");b.type="button";b.dataset.v=v;b.textContent=money(v/1000);
-  b.onclick=()=>{bPrice.value=money(v);paintChips();};box.appendChild(b);}})();
-function paintChips(){const cur=parseInt(digits(bPrice.value))||0;document.querySelectorAll("#priceChips button").forEach(b=>b.classList.toggle("on",+b.dataset.v===cur));}
+  b.onclick=()=>{bPrice.value=money(v);paintChips();$("pricePanel").hidden=true;};box.appendChild(b);}})();
+function paintChips(){const cur=parseInt(digits(bPrice.value))||0;document.querySelectorAll("#priceChips button").forEach(b=>b.classList.toggle("on",+b.dataset.v===cur));
+  $("priceTxt").textContent=cur?money(cur)+" تومان":"انتخاب مبلغ";}
+$("priceBtn").onclick=()=>{const pnl=$("pricePanel");pnl.hidden=!pnl.hidden;};
+$("priceOk").onclick=()=>{$("pricePanel").hidden=true;};
+/* خدمات */
+(function(){const box=$("svChips");SERVICES.forEach(([k,t])=>{const b=document.createElement("button");b.type="button";b.dataset.k=k;b.textContent=t;
+  b.onclick=()=>{bSv.has(k)?bSv.delete(k):bSv.add(k);paintSv();};box.appendChild(b);});})();
+function paintSv(){document.querySelectorAll("#svChips button").forEach(b=>b.classList.toggle("on",bSv.has(b.dataset.k)));}
 
 /* پیشنهاد مشتری هنگام تایپ نام یا شماره */
 function suggest(){
   const box=$("sugg"), q=norm(bName.value), qd=digits(bPhone.value);
   box.innerHTML="";
   if(pickedId||(!q&&qd.length<3)){box.hidden=true;return;}
-  const res=S.customers.filter(c=>(q&&norm(c.n).includes(q))||(qd.length>=3&&digits(c.p).includes(qd))).slice(0,5);
+  const found=S.customers.filter(c=>(q&&norm(c.n).includes(q))||(qd.length>=3&&custPhones(c).some(x=>digits(x).includes(qd)))).slice(0,5);
+  const res=[]; found.forEach(c=>{const ph=custPhones(c); if(!ph.length)res.push({c,ph:""}); else ph.forEach(x=>res.push({c,ph:x}));});
   if(!res.length){box.hidden=true;return;}
-  res.forEach(c=>{
+  res.slice(0,7).forEach(({c,ph})=>{
     const b=document.createElement("button"); b.type="button";
-    const n=document.createElement("b"); n.textContent=c.n; const p=document.createElement("span"); p.textContent=c.p||"";
+    const n=document.createElement("b"); n.textContent=c.n; const p=document.createElement("span"); p.textContent=ph;
     b.appendChild(n); b.appendChild(p);
-    b.onclick=()=>{ bName.value=c.n; bPhone.value=c.p||""; pickedId=c.id; box.hidden=true; $("bReg").checked=false; refreshMsg(); };
+    b.onclick=()=>{ bName.value=c.n; bPhone.value=ph; pickedId=c.id; box.hidden=true; $("bReg").checked=false; refreshMsg(); };
     box.appendChild(b);
   });
   box.hidden=false;
@@ -834,6 +892,7 @@ async function saveBook(){
   const price=bStatus==="came"?(parseInt(digits(bPrice.value))||0):0;
   const key=iso(cur); S.bookings[key]=S.bookings[key]||{};
   const obj={n,p,s:bStatus,price};
+  if(bStatus==="came"&&bSv.size)obj.sv=SERVICES.map(x=>x[0]).filter(k=>bSv.has(k));
   const mv=$("moveRow").hidden?editSlot:(parseInt($("bMoveTime").value)||0);
   const old=S.bookings[key][editSlot];
   if(old){ if(old.auto)obj.auto=true; if(old.rem)obj.rem=true; }
@@ -866,7 +925,7 @@ async function saveBook(){
     }else msg="جای خالی برای نوبت بعدی پیدا نشد.";
   }
   if($("bReg").checked&&!$("bRegRow").hidden){
-    const ex=S.customers.find(c=>p?digits(c.p)===digits(p):norm(c.n)===norm(n));
+    const ex=S.customers.find(c=>p?custPhones(c).some(x=>digits(x)===digits(p)):norm(c.n)===norm(n));
     if(!ex)S.customers.push({id:Date.now(),n,p});
     else if(!ex.p&&p)ex.p=p;
   }
@@ -884,7 +943,7 @@ $("bVeil").addEventListener("click",e=>{if(e.target===$("bVeil"))closeBook();});
 const parseIso=k=>{const a=k.split("-");return new Date(+a[0],+a[1]-1,+a[2]);};
 function findCust(n,p){
   const pd=digits(p||"");
-  return S.customers.find(c=>pd&&digits(c.p)===pd)||S.customers.find(c=>(!pd||!digits(c.p))&&norm(c.n)===norm(n))||null;
+  return S.customers.find(c=>pd&&custPhones(c).some(x=>digits(x)===pd))||S.customers.find(c=>(!pd||!custPhones(c).length)&&norm(c.n)===norm(n))||null;
 }
 function allVisits(){
   const out=[];
@@ -898,6 +957,8 @@ const fullDate=d=>WD[wdIdx(d)]+" "+jText(d)+" "+fa(toJ(d).jy);
 function renderProfile(c){
   const vs=allVisits().filter(v=>v.cid===c.id).sort((a,b)=>b.d-a.d||b.i-a.i);
   const inc=vs.reduce((t,v)=>t+v.price,0);
+  const sc={}; vs.forEach(v=>(v.b.sv||[]).forEach(k=>sc[k]=(sc[k]||0)+1));
+  const svTxt=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).map(k=>svName(k)+" ×"+fa(sc[k])).join("، ");
   let next=null;
   for(const k in S.bookings){const d=parseIso(k);if(d<today)continue;
     for(const i in S.bookings[k]){const b=S.bookings[k][i];if(b.s)continue;const cc=findCust(b.n,b.p);
@@ -907,12 +968,13 @@ function renderProfile(c){
     '<div class="st"><span>درآمد از این مشتری</span><b style="color:var(--gold)">'+money(inc)+' تومان</b></div>'+
     '<div class="st wide"><span>آخرین بار آمده</span><b>'+(vs.length?fullDate(vs[0].d)+" ("+dayAgo(vs[0].d)+")":"هنوز نیامده")+'</b></div>'+
     (vs.length?'<div class="st wide"><span>میانگین هر بار</span><b>'+money(Math.round(inc/vs.length))+' تومان</b></div>':'')+
+    (svTxt?'<div class="st wide"><span>خدمات پرتکرار</span><b>'+svTxt+'</b></div>':'')+
     (next?'<div class="st wide"><span>نوبت بعدی</span><b>'+fullDate(next.d)+"، ساعت "+slotLabel(next.i,next.d)+'</b></div>':'');
   const jy=toJ(today).jy, m={};
   vs.forEach(v=>{const j=toJ(v.d);if(j.jy!==jy)return;m[j.jm]=m[j.jm]||{n:0,t:0};m[j.jm].n++;m[j.jm].t+=v.price;});
   const rows=Object.keys(m).map(Number).sort((a,b)=>a-b).map(k=>'<div><span>'+MONTHS[k-1]+" — "+fa(m[k].n)+' بار</span><b>'+money(m[k].t)+'</b></div>').join("");
   $("pYear").innerHTML=rows||"امسال هنوز مراجعه‌ای نداشته.";
-  $("pVis").innerHTML=vs.slice(0,8).map(v=>'<div><span>'+fullDate(v.d)+'</span><b>'+money(v.price)+'</b></div>').join("")||"مراجعه‌ای ثبت نشده.";
+  $("pVis").innerHTML=vs.slice(0,8).map(v=>'<div><span>'+fullDate(v.d)+((v.b.sv&&v.b.sv.length)?"، "+v.b.sv.map(svName).join(" و "):"")+'</span><b>'+money(v.price)+'</b></div>').join("")||"مراجعه‌ای ثبت نشده.";
 }
 
 /* ---------- تولد ---------- */
@@ -948,6 +1010,9 @@ function renderRep(){
   vs.forEach(v=>{const o=g[v.key]=g[v.key]||{key:v.key,cid:v.cid,n:0,inc:0,name:v.cid?S.customers.find(c=>c.id===v.cid).n:v.b.n,p:v.b.p};o.n++;o.inc+=v.price;});
   const rows=Object.values(g).sort((a,b)=>R.sort==="inc"?(b.inc-a.inc||b.n-a.n):(b.n-a.n||b.inc-a.inc));
   const total=vs.reduce((t,v)=>t+v.price,0);
+  const sc={}; vs.forEach(v=>(v.b.sv||[]).forEach(k=>sc[k]=(sc[k]||0)+1));
+  const sk=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]);
+  $("rSv").innerHTML=sk.length?'<div class="card"><h3>خدمات این بازه</h3><div class="vlist">'+sk.map(k=>'<div><span>'+svName(k)+'</span><b>'+fa(sc[k])+' بار</b></div>').join("")+'</div></div>':"";
   $("rStats").innerHTML=
     '<div class="st"><span>مشتری</span><b>'+fa(rows.length)+'</b></div>'+
     '<div class="st came"><span>مراجعه</span><b>'+fa(vs.length)+'</b></div>'+
@@ -983,12 +1048,26 @@ function updateBdSms(){
 }
 ["cName","cPhone"].forEach(id=>$(id).addEventListener("input",updateBdSms));
 $("cBdD").addEventListener("input",()=>{const d=digits($("cBdD").value);$("cBdD").value=d?fa(d):"";});
+let cPhotoData=null;
+function paintAvatar(){const a=$("cAvatar");a.style.backgroundImage=cPhotoData?"url("+cPhotoData+")":"";a.textContent=cPhotoData?"":(($("cName").value||"؟").trim().charAt(0));$("cPhotoDel").hidden=!cPhotoData;}
+function readPhoto(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const sz=240,cv=document.createElement("canvas");cv.width=cv.height=sz;const x=cv.getContext("2d"),m=Math.min(img.width,img.height);
+    x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,sz,sz);URL.revokeObjectURL(url);res(cv.toDataURL("image/jpeg",.72));};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej();};img.src=url;});}
+$("cPhoto").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+  try{cPhotoData=await readPhoto(f);paintAvatar();}catch(_){$("cNote").textContent="عکس خوانده نشد.";}e.target.value="";});
+$("cPhotoDel").onclick=()=>{cPhotoData=null;paintAvatar();};
+$("cName").addEventListener("input",()=>{if(!cPhotoData)paintAvatar();});
+function addPhRow(val){const row=document.createElement("div");row.className="phrow";const i=document.createElement("input");i.type="tel";i.className="ltr";i.inputMode="tel";i.maxLength=15;i.placeholder="شماره دیگر 09...";i.value=val||"";
+  const x=document.createElement("button");x.type="button";x.textContent="×";x.setAttribute("aria-label","حذف شماره");x.onclick=()=>row.remove();row.appendChild(i);row.appendChild(x);$("cExtra").appendChild(row);return i;}
+$("cAddPh").onclick=()=>addPhRow("").focus();
 function openCust(id,pre){
   editCust=id||null; const c=id?S.customers.find(x=>x.id===id):null;
+  cPhotoData=c&&c.photo?c.photo:null; $("cExtra").innerHTML=""; (c&&c.ps||[]).forEach(addPhRow);
   $("cTitleSheet").textContent=c?c.n:"مشتری ثابت جدید";
   $("cName").value=c?c.n:(pre?pre.n:""); $("cPhone").value=c?c.p:(pre&&pre.p?pre.p:"");
   $("cBdM").value=c&&c.bd?String(c.bd.m):""; $("cBdD").value=c&&c.bd?fa(c.bd.d):"";
-  $("cProfile").hidden=!c; if(c)renderProfile(c);
+  $("cProfile").hidden=!c; if(c)renderProfile(c); paintAvatar();
   updateBdSms();
   $("cDel").hidden=!c; $("cNote").textContent=""; $("cVeil").classList.add("open");
   $("cVeil").querySelector(".sheet").scrollTop=0;
@@ -1001,8 +1080,9 @@ async function saveCust(){
   const bm=parseInt($("cBdM").value)||0, bd=parseInt(digits($("cBdD").value))||0;
   if((bm||bd)&&!(bm>=1&&bd>=1&&bd<=(bm<=6?31:30))){ $("cNote").textContent="تاریخ تولد را کامل و درست وارد کن (ماه و روز)."; return; }
   const bdv=bm&&bd?{m:bm,d:bd}:null;
-  if(editCust){ const c=S.customers.find(x=>x.id===editCust); c.n=n; c.p=p; if(bdv)c.bd=bdv; else delete c.bd; }
-  else{ const c={id:Date.now(),n,p}; if(bdv)c.bd=bdv; S.customers.push(c); }
+  const ps=[...$("cExtra").querySelectorAll("input")].map(i=>en(i.value).trim()).filter((x,ix,a)=>x&&digits(x)!==digits(p)&&a.findIndex(y=>digits(y)===digits(x))===ix);
+  if(editCust){ const c=S.customers.find(x=>x.id===editCust); c.n=n; c.p=p; if(bdv)c.bd=bdv; else delete c.bd; if(ps.length)c.ps=ps; else delete c.ps; if(cPhotoData)c.photo=cPhotoData; else delete c.photo; }
+  else{ const c={id:Date.now(),n,p}; if(bdv)c.bd=bdv; if(ps.length)c.ps=ps; if(cPhotoData)c.photo=cPhotoData; S.customers.push(c); }
   closeCust(); render(); await save();
 }
 async function delCust(){
@@ -1100,7 +1180,7 @@ const cleanPhone=t=>{let x=en(String(t||"")).replace(/[^\d+]/g,"");
   return x;};
 async function pickContacts(multiple){
   const res=await navigator.contacts.select(["name","tel"],{multiple});
-  return res.map(c=>({n:((c.name&&c.name[0])||"").trim(),p:cleanPhone(c.tel&&c.tel[0])})).filter(c=>c.n||c.p);
+  return res.map(c=>{const t=[...new Set((c.tel||[]).map(cleanPhone).filter(Boolean))];return {n:((c.name&&c.name[0])||"").trim(),p:t[0]||"",ps:t.slice(1)};}).filter(c=>c.n||c.p);
 }
 $("cImport").onclick=async()=>{
   if(!hasContacts()){ toast("دسترسی به مخاطبین فقط در Chrome اندروید و بعد از نصب از آدرس اینترنتی (https) کار می‌کنه."); return; }
@@ -1108,8 +1188,10 @@ $("cImport").onclick=async()=>{
     const list=await pickContacts(true); let add=0,dup=0;
     list.forEach(c=>{
       const name=c.n||c.p;
-      const ex=S.customers.find(x=>c.p?digits(x.p)===digits(c.p):norm(x.n)===norm(name));
-      if(ex){dup++; if(!ex.p&&c.p)ex.p=c.p;} else {S.customers.push({id:Date.now()+add,n:name,p:c.p});add++;}
+      const mine=[c.p].concat(c.ps).filter(Boolean);
+      const ex=S.customers.find(x=>mine.length?custPhones(x).some(y=>mine.some(z=>digits(z)===digits(y))):norm(x.n)===norm(name));
+      if(ex){dup++; mine.forEach(z=>{if(!custPhones(ex).some(y=>digits(y)===digits(z))){if(!ex.p)ex.p=z;else(ex.ps=ex.ps||[]).push(z);}});}
+      else {const nc={id:Date.now()+add,n:name,p:c.p};if(c.ps&&c.ps.length)nc.ps=c.ps;S.customers.push(nc);add++;}
     });
     renderCust(); await save();
     if(list.length)toast(fa(add)+" مشتری از مخاطبین اضافه شد"+(dup?"، "+fa(dup)+" مورد از قبل بود":"")+".");
@@ -1123,9 +1205,47 @@ $("bPick").onclick=async()=>{
   }catch(e){ toast("دسترسی به مخاطبین انجام نشد."); }
 };
 
+/* ---------- تولد امروز + اعلان ---------- */
+function renderBdBanner(){
+  const list=S.customers.filter(c=>c.bd&&c.bd.m&&c.bd.d&&nextBirthday(c.bd).days===0);
+  const el=$("bdBanner"); el.hidden=!list.length; el.innerHTML=""; if(!list.length)return;
+  const h=document.createElement("h3"); h.textContent="🎂 امروز تولد"; el.appendChild(h);
+  list.forEach(c=>{
+    const r=document.createElement("div"); r.className="bdrow";
+    const t=document.createElement("div"); t.className="t"; const nm=document.createElement("b"); nm.textContent=c.n; t.appendChild(nm); r.appendChild(t);
+    const ph=custPhones(c)[0]; if(ph){const a=document.createElement("a");a.href=smsHref(ph,fillBd(c.n));a.textContent="✉ تبریک";r.appendChild(a);}
+    el.appendChild(r);
+  });
+}
+const ntOK=()=>("Notification" in window);
+function ntStatus(){
+  const el=$("ntSt"); if(!ntOK()){el.textContent="این مرورگر از اعلان پشتیبانی نمی‌کنه.";$("ntBtn").hidden=true;return;}
+  const p=Notification.permission;
+  el.textContent=p==="granted"?"اعلان فعال است ✓":p==="denied"?"اعلان برای این برنامه بسته شده. از تنظیمات Chrome ← تنظیمات سایت ← اعلان‌ها، اجازه بده.":"اعلان هنوز فعال نشده.";
+  $("ntBtn").hidden=p==="granted";
+}
+async function regPeriodic(){try{const reg=await navigator.serviceWorker.ready;if(reg.periodicSync)await reg.periodicSync.register("bd",{minInterval:12*3600*1000});}catch(e){}}
+async function notifyBirthdays(){
+  if(!ntOK()||Notification.permission!=="granted")return;
+  const jt=toJ(today), key=jt.jy+"-"+jt.jm+"-"+jt.jd;
+  const list=S.customers.filter(c=>c.bd&&c.bd.m&&c.bd.d&&nextBirthday(c.bd).days===0);
+  const done=(S.settings.bdNot&&S.settings.bdNot.k===key)?S.settings.bdNot.ids:[];
+  const fresh=list.filter(c=>!done.includes(c.id)); if(!fresh.length)return;
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    for(const c of fresh)await reg.showNotification("🎂 تولد "+c.n,{body:"امروز تولد "+c.n+" است. برای تبریک برنامه را باز کن.",tag:"bd-"+key+"-"+c.id,lang:"fa",dir:"rtl",icon:"icon-192.png",badge:"icon-192.png"});
+    S.settings.bdNot={k:key,ids:done.concat(fresh.map(c=>c.id))}; await save();
+  }catch(e){}
+}
+function syncBdToSW(){
+  try{navigator.serviceWorker.ready.then(r=>{if(r.active)r.active.postMessage({t:"bd",list:S.customers.filter(c=>c.bd&&c.bd.m&&c.bd.d).map(c=>({id:c.id,n:c.n,m:c.bd.m,d:c.bd.d}))});}).catch(()=>{});}catch(e){}
+}
+$("ntBtn").onclick=async()=>{ try{const r=await Notification.requestPermission(); if(r==="granted"){await regPeriodic();await notifyBirthdays();syncBdToSW();}}catch(e){} ntStatus(); };
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible")notifyBirthdays(); });
+
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){closeBook();closeCust();$("rVeil").classList.remove("open");} });
 
-load().then(()=>{ $("tpl").value=S.settings.tpl||DEFAULT_TPL; $("tplNext").value=S.settings.tplNext||DEFAULT_TPL_NEXT; $("tplRemind").value=S.settings.tplRemind||DEFAULT_TPL_REMIND; $("tplBd").value=S.settings.tplBd||DEFAULT_TPL_BD; initHours(); render(); });
+load().then(()=>{ $("tpl").value=S.settings.tpl||DEFAULT_TPL; $("tplNext").value=S.settings.tplNext||DEFAULT_TPL_NEXT; $("tplRemind").value=S.settings.tplRemind||DEFAULT_TPL_REMIND; $("tplBd").value=S.settings.tplBd||DEFAULT_TPL_BD; initHours(); render(); ntStatus(); notifyBirthdays(); syncBdToSW(); if(ntOK()&&Notification.permission==="granted")regPeriodic(); });
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 </script>
 </body>
