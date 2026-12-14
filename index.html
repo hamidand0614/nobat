@@ -165,8 +165,8 @@
   .actions button{flex:1;padding:13px;font-size:15px;font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}
   .actions .save{flex:2;background:var(--gold);border-color:var(--gold);color:#16130a}
   .actions .del{color:var(--danger);border-color:var(--danger);background:transparent}
-  .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
-  .chips button{padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:15px;font-weight:800;color:var(--cream)}
+  .chips{display:flex;flex-direction:column;gap:6px;margin-top:6px;max-height:268px;overflow-y:auto;padding:2px}
+  .chips button{flex:none;padding:13px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:16px;font-weight:800;color:var(--cream);text-align:center}
   .chips button.on{background:var(--gold);border-color:var(--gold);color:#16130a}
   .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
   .seg3 button{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:14px;font-weight:700}
@@ -211,6 +211,15 @@
   .addph{margin-top:8px;width:100%;padding:10px;border-radius:10px;border:1px dashed var(--gold-soft);background:transparent;color:var(--gold);font-size:14px;font-weight:700}
   .slot .sv{font-size:12px;color:var(--gold);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .slot.came .sv{color:#3d3310}
+  .pk{flex:1;min-width:0;width:100%}
+  .pkbtn{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--gold-soft);background:var(--ink);color:var(--cream);font-size:16px;font-weight:700}
+  .pkbtn i{font-style:normal;color:var(--muted);font-size:13px}
+  .pklist{margin-top:6px;max-height:240px;overflow-y:auto;border:1px solid var(--gold-soft);border-radius:10px;background:var(--panel2)}
+  .pklist button{display:block;width:100%;padding:13px 14px;border:none;border-bottom:1px solid var(--line);background:none;text-align:right;font-size:16px;color:var(--cream)}
+  .pklist button:last-child{border-bottom:none}
+  .pklist button.on{background:var(--gold);color:#16130a;font-weight:800}
+  .pklist button:disabled{color:var(--muted);opacity:.55}
+  .nextline:has(.pk){flex-direction:column;align-items:stretch;gap:6px}
   .nextbox{margin-top:14px;border:1px solid var(--gold-soft);border-radius:12px;padding:12px;background:#1a1608}
   .nextbox .chk{margin-top:0;font-weight:700;color:var(--gold)}
   .nextline{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px}
@@ -402,7 +411,7 @@
       <label class="l">هزینه پیرایش</label>
       <button type="button" class="pricebtn" id="priceBtn"><span id="priceTxt">انتخاب مبلغ</span><i>▾</i></button>
       <div id="pricePanel" hidden>
-        <label class="l" style="margin-top:0">گزینه‌های سریع (هزار تومان)</label>
+        <label class="l" style="margin-top:0">لیست مبالغ</label>
         <div class="chips" id="priceChips"></div>
         <label class="l" for="bPrice">یا مبلغ دلخواه (تومان) — هر مقدار بیشتر یا کمتر</label>
         <div class="priceline"><input type="text" id="bPrice" class="ltr" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۲۵۰,۰۰۰"><button type="button" class="priceok" id="priceOk">تأیید</button></div>
@@ -744,16 +753,30 @@ function paintStatus(){
   nextPreview();
 }
 const nextDays=()=>Math.min(365,parseInt(digits($("bDays").value))||0);
+function pickUI(id){
+  const sel=$(id); let wrap=sel.nextElementSibling;
+  if(!wrap||!wrap.classList.contains("pk")){wrap=document.createElement("div");wrap.className="pk";sel.insertAdjacentElement("afterend",wrap);sel.style.display="none";}
+  const wasOpen=wrap.querySelector(".pklist")&&!wrap.querySelector(".pklist").hidden;
+  wrap.innerHTML="";
+  const cur=sel.options[sel.selectedIndex];
+  const btn=document.createElement("button");btn.type="button";btn.className="pkbtn";
+  const t=document.createElement("span");t.textContent=cur?cur.textContent:"—";const ar=document.createElement("i");ar.textContent="▾";btn.appendChild(t);btn.appendChild(ar);
+  const list=document.createElement("div");list.className="pklist";list.hidden=true;
+  [...sel.options].forEach(o=>{const b=document.createElement("button");b.type="button";b.textContent=o.textContent;b.disabled=o.disabled;if(o.value===sel.value)b.classList.add("on");
+    b.onclick=()=>{sel.value=o.value;sel.dispatchEvent(new Event("change"));pickUI(id);};list.appendChild(b);});
+  btn.onclick=()=>{list.hidden=!list.hidden;if(!list.hidden){const on=list.querySelector(".on");if(on)list.scrollTop=Math.max(0,on.offsetTop-80);}};
+  wrap.appendChild(btn);wrap.appendChild(list);
+}
 const optHTML=(sel,list)=>{sel.innerHTML="";list.forEach(o=>{const e=document.createElement("option");e.value=o.v;e.textContent=o.t;if(o.dis)e.disabled=true;sel.appendChild(e);});};
 /* جابه‌جایی ساعت همین نوبت (فقط برای نوبت ثبت‌شده) */
 function buildMove(v){
   $("moveRow").hidden=!v; if(!v)return;
   const sc=sched(cur), day=dayB(iso(cur)); let count=sc.count; for(const k in day)count=Math.max(count,+k+1);
   const list=[]; for(let i=0;i<count;i++)list.push({v:i,t:slotLabel(i)+((day[i]&&i!==editSlot)?" (پر)":""),dis:!!(day[i]&&i!==editSlot)});
-  optHTML($("bMoveTime"),list); $("bMoveTime").value=String(editSlot);
+  optHTML($("bMoveTime"),list); $("bMoveTime").value=String(editSlot); pickUI("bMoveTime");
 }
 /* انتخاب ساعت نوبت بعدی: ساعت‌های همان روز هدف؛ پیش‌فرض نزدیک‌ترین ساعت خالی به ساعت فعلی */
-function buildNextTimes(){
+function buildNextTimes0(){
   const sel=$("bNextTime"), n=nextDays(), prev=nextPickMin;
   if(!$("bNext").checked||bStatus!=="came"||n<1){sel.innerHTML="";return;}
   const d=addDays(cur,n), k=iso(d), sc=sched(d), day=dayB(k);
@@ -769,6 +792,7 @@ function buildNextTimes(){
     for(let o=0;o<sc.count&&pick<0;o++)for(const x of (o===0?[pref]:[pref+o,pref-o]))if(x>=0&&x<sc.count&&(!day[x]||x===own)){pick=x;break;}}
   sel.value=String(pick);
 }
+function buildNextTimes(){buildNextTimes0();pickUI("bNextTime");}
 $("bNextTime").addEventListener("change",()=>{const v=$("bNextTime").value;const n=nextDays();nextPickMin=v===""?null:sched(addDays(cur,n)).start+parseInt(v)*STEP;nextPreview(true);});
 function nextPreview(keepSel){
   const n=nextDays(), el=$("nextPreview");
@@ -801,13 +825,12 @@ function findFree(date,prefMin){
 }
 $("bCame").onclick=()=>{
   bStatus=bStatus==="came"?"":"came";
-  if(bStatus==="came"&&!bPrice.value&&S.settings.lastPrice)bPrice.value=money(S.settings.lastPrice);
   paintStatus();
 };
 $("bNo").onclick=()=>{ bStatus=bStatus==="no"?"":"no"; paintStatus(); };
 bPrice.addEventListener("input",()=>{const d=digits(bPrice.value);bPrice.value=d?money(d):"";paintChips();});
 /* گزینه‌های سریع مبلغ: ۳۰۰ تا ۱۰۰۰ هزار تومان، هر ۵۰ تا */
-(function(){const box=$("priceChips");for(let v=300000;v<=1000000;v+=50000){const b=document.createElement("button");b.type="button";b.dataset.v=v;b.textContent=money(v/1000);
+(function(){const box=$("priceChips");for(let v=300000;v<=1000000;v+=50000){const b=document.createElement("button");b.type="button";b.dataset.v=v;b.textContent=money(v)+" تومان";
   b.onclick=()=>{bPrice.value=money(v);paintChips();$("pricePanel").hidden=true;};box.appendChild(b);}})();
 function paintChips(){const cur=parseInt(digits(bPrice.value))||0;document.querySelectorAll("#priceChips button").forEach(b=>b.classList.toggle("on",+b.dataset.v===cur));
   $("priceTxt").textContent=cur?money(cur)+" تومان":"انتخاب مبلغ";}
