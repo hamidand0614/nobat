@@ -740,7 +740,7 @@ function openBook(i){
   $("bReg").checked=true;
   editLink=v&&v.next?v.next:null; nextPickMin=null;
   buildMove(v);
-  $("bNext").checked=editLink?true:S.settings.autoNext!==false;
+  $("bNext").checked=editLink?true:!(v&&v.s==="came");
   $("bDays").value=fa(S.settings.nextDays||20);
   $("bRegRow").hidden=!!v;
   $("bDel").hidden=!v; $("bNote").textContent="";
@@ -786,7 +786,7 @@ function buildMove(v){
 /* انتخاب ساعت نوبت بعدی: ساعت‌های همان روز هدف؛ پیش‌فرض نزدیک‌ترین ساعت خالی به ساعت فعلی */
 function buildNextTimes0(){
   const sel=$("bNextTime"), n=nextDays(), prev=nextPickMin;
-  if(!$("bNext").checked||bStatus!=="came"||n<1){sel.innerHTML="";return;}
+  if(!$("bNext").checked||bStatus!=="came"||n<1){optHTML(sel,[{v:"",t:"برای انتخاب ساعت بزن"}]);return;}
   const d=addDays(cur,n), k=iso(d), sc=sched(d), day=dayB(k);
   const own=editLink&&editLink.k===k?editLink.s:-1;
   const list=[]; let freeCount=0;
@@ -801,6 +801,14 @@ function buildNextTimes0(){
   sel.value=String(pick);
 }
 function buildNextTimes(){buildNextTimes0();pickUI("bNextTime");}
+document.addEventListener("click",e=>{
+  const btn=e.target.closest&&e.target.closest("#nextRow .pkbtn"); if(!btn)return;
+  if($("bNext").checked&&nextDays()>=1)return;
+  e.stopPropagation(); e.preventDefault();
+  $("bNext").checked=true; if(nextDays()<1)$("bDays").value=fa(S.settings.nextDays||20);
+  nextPreview(); const nb=$("nextRow").querySelector(".pkbtn"); if(nb)nb.click();
+},true);
+$("bNext").addEventListener("change",()=>{ if($("bNext").checked&&nextDays()<1)$("bDays").value=fa(S.settings.nextDays||20); nextPreview(); });
 $("bNextTime").addEventListener("change",()=>{const v=$("bNextTime").value;const n=nextDays();nextPickMin=v===""?null:sched(addDays(cur,n)).start+parseInt(v)*STEP;nextPreview(true);});
 function nextPreview(keepSel){
   const n=nextDays(), el=$("nextPreview");
@@ -936,7 +944,7 @@ async function saveBook(){
   if(price)S.settings.lastPrice=price;
   let msg="";
   const days=nextDays(), wantNext=bStatus==="came"&&$("bNext").checked&&days>=1;
-  if(bStatus==="came"){ S.settings.autoNext=$("bNext").checked; if(days>=1)S.settings.nextDays=days; }
+  if(bStatus==="came"){ if(days>=1)S.settings.nextDays=days; }
   let create=wantNext;
   if(editLink){
     const ob=(S.bookings[editLink.k]||{})[editLink.s];
@@ -1281,7 +1289,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){closeBook();closeCust();$("rVeil").classList.remove("open");} });
 
-load().then(()=>{ $("tpl").value=S.settings.tpl||DEFAULT_TPL; $("tplNext").value=S.settings.tplNext||DEFAULT_TPL_NEXT; $("tplRemind").value=S.settings.tplRemind||DEFAULT_TPL_REMIND; $("tplBd").value=S.settings.tplBd||DEFAULT_TPL_BD; initHours(); {const v=document.createElement("p");v.className="hint";v.textContent="نسخه برنامه: ۸";$("vCust").appendChild(v);} render(); ntStatus(); notifyBirthdays(); syncBdToSW(); if(ntOK()&&Notification.permission==="granted")regPeriodic(); });
+load().then(()=>{ $("tpl").value=S.settings.tpl||DEFAULT_TPL; $("tplNext").value=S.settings.tplNext||DEFAULT_TPL_NEXT; $("tplRemind").value=S.settings.tplRemind||DEFAULT_TPL_REMIND; $("tplBd").value=S.settings.tplBd||DEFAULT_TPL_BD; initHours(); {const v=document.createElement("p");v.className="hint";v.textContent="نسخه برنامه: ۹";$("vCust").appendChild(v);} render(); ntStatus(); notifyBirthdays(); syncBdToSW(); if(ntOK()&&Notification.permission==="granted")regPeriodic(); });
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 </script>
 </body>
