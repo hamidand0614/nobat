@@ -165,13 +165,13 @@
   .actions button{flex:1;padding:13px;font-size:15px;font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}
   .actions .save{flex:2;background:var(--gold);border-color:var(--gold);color:#16130a}
   .actions .del{color:var(--danger);border-color:var(--danger);background:transparent}
-  .chips{display:flex;flex-direction:column;gap:6px;margin-top:6px;max-height:268px;overflow-y:auto;padding:2px}
+  .chips{display:flex;flex-direction:column;gap:6px;margin-top:6px;max-height:42vh;overflow-y:auto;padding:2px}
   .chips button{flex:none;padding:13px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:16px;font-weight:800;color:var(--cream);text-align:center}
   .chips button.on{background:var(--gold);border-color:var(--gold);color:#16130a}
-  .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+  .seg3{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
   .seg3 button{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:14px;font-weight:700}
   .seg3 button.on{background:var(--gold);border-color:var(--gold);color:#16130a}
-  .rt{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);margin-top:12px}
+  .rtab{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);margin-top:12px}
   .rr{display:grid;grid-template-columns:30px 1fr 52px 100px;gap:6px;align-items:center;width:100%;padding:11px 10px;border:none;border-bottom:1px solid var(--line);background:none;text-align:right;font-size:14px}
   .rr:last-child{border-bottom:none}
   .rr.h{background:var(--panel2);color:var(--muted);font-size:12px}
@@ -199,7 +199,10 @@
   .svchips button.on{background:var(--gold);border-color:var(--gold);color:#16130a}
   .pricebtn{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:6px;padding:13px 14px;border-radius:10px;border:1px solid var(--gold-soft);background:var(--ink);color:var(--gold);font-size:17px;font-weight:800}
   .pricebtn i{font-style:normal;font-size:14px;color:var(--muted)}
-  #pricePanel{margin-top:8px;padding:10px;border:1px dashed var(--gold-soft);border-radius:12px}
+  .pkback{position:fixed;inset:0;background:#000c;z-index:39}
+  #pricePanel{position:fixed;left:12px;right:12px;top:50%;transform:translateY(-50%);max-width:480px;margin:0 auto;max-height:88vh;overflow-y:auto;z-index:40;background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:14px}
+  .mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:var(--gold);font-weight:800;font-size:16px}
+  .mhead button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--cream);font-size:20px}
   .priceline{display:flex;gap:8px}.priceline input{flex:1;min-width:0}
   .priceok{flex:none;padding:0 18px;border-radius:10px;border:none;background:var(--gold);color:#16130a;font-weight:800;font-size:15px}
   .av{flex:none;border-radius:50%;background:var(--panel2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:800;border:1px solid var(--gold-soft);overflow:hidden}
@@ -214,7 +217,8 @@
   .pk{flex:1;min-width:0;width:100%}
   .pkbtn{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--gold-soft);background:var(--ink);color:var(--cream);font-size:16px;font-weight:700}
   .pkbtn i{font-style:normal;color:var(--muted);font-size:13px}
-  .pklist{margin-top:6px;max-height:240px;overflow-y:auto;border:1px solid var(--gold-soft);border-radius:10px;background:var(--panel2)}
+  .pklist{position:fixed;left:12px;right:12px;top:50%;transform:translateY(-50%);max-width:480px;margin:0 auto;max-height:78vh;overflow-y:auto;z-index:40;border:2px solid var(--gold);border-radius:16px;background:var(--panel)}
+  .pklist .pkt{padding:14px;color:var(--gold);font-weight:800;font-size:16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
   .pklist button{display:block;width:100%;padding:13px 14px;border:none;border-bottom:1px solid var(--line);background:none;text-align:right;font-size:16px;color:var(--cream)}
   .pklist button:last-child{border-bottom:none}
   .pklist button.on{background:var(--gold);color:#16130a;font-weight:800}
@@ -362,7 +366,7 @@
 
   <!-- گزارش -->
   <section id="vRep" hidden>
-    <div class="seg3"><button id="rMonth" class="on">ماه</button><button id="rYear">سال</button><button id="rAll">کل</button></div>
+    <div class="seg3"><button id="rWeek">هفته</button><button id="rMonth" class="on">ماه</button><button id="rYear">سال</button><button id="rAll">کل</button></div>
     <div class="datebar" id="rNav">
       <button class="arrow" id="rPrev" aria-label="قبلی">›</button>
       <div class="mid"><h2 id="rTitle"></h2></div>
@@ -395,7 +399,7 @@
     <input type="tel" id="bPhone" class="ltr" inputmode="tel" autocomplete="off" maxlength="15" placeholder="09...">
     <div id="moveRow" hidden>
       <label class="l" for="bMoveTime">ساعت این نوبت (برای جابه‌جایی همین روز)</label>
-      <select id="bMoveTime"></select>
+      <select id="bMoveTime" data-title="ساعت این نوبت"></select>
     </div>
     <label class="chk" id="bRegRow"><input type="checkbox" id="bReg" checked> ذخیره در مشتری‌های ثابت</label>
 
@@ -410,8 +414,9 @@
     <div id="priceRow" hidden>
       <label class="l">هزینه پیرایش</label>
       <button type="button" class="pricebtn" id="priceBtn"><span id="priceTxt">انتخاب مبلغ</span><i>▾</i></button>
+      <div class="pkback" id="priceBack" hidden></div>
       <div id="pricePanel" hidden>
-        <label class="l" style="margin-top:0">لیست مبالغ</label>
+        <div class="mhead"><span>هزینه پیرایش</span><button type="button" id="priceX" aria-label="بستن">×</button></div>
         <div class="chips" id="priceChips"></div>
         <label class="l" for="bPrice">یا مبلغ دلخواه (تومان) — هر مقدار بیشتر یا کمتر</label>
         <div class="priceline"><input type="text" id="bPrice" class="ltr" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۲۵۰,۰۰۰"><button type="button" class="priceok" id="priceOk">تأیید</button></div>
@@ -421,7 +426,7 @@
     <div class="nextbox" id="nextRow" hidden>
       <label class="chk"><input type="checkbox" id="bNext" checked> ثبت خودکار نوبت بعدی</label>
       <div class="nextline"><span>بعد از</span><input type="text" id="bDays" class="ltr" inputmode="numeric" maxlength="3" autocomplete="off"><span>روز</span></div>
-      <div class="nextline"><span>ساعت</span><select id="bNextTime" aria-label="ساعت نوبت بعدی"></select></div>
+      <div class="nextline"><span>ساعت</span><select id="bNextTime" data-title="ساعت نوبت بعدی" aria-label="ساعت نوبت بعدی"></select></div>
       <small id="nextPreview"></small>
       <button type="button" class="nsms" id="smsToggle2">✉ ارسال پیامک نوبت بعدی</button>
       <div id="smsBox2" hidden>
@@ -449,13 +454,13 @@
   </div>
 </div>
 
-<div class="veil" id="rVeil" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+<div class="veil" id="rVeil" role="dialog" aria-modal="true" aria-labelledby="remTitle">
   <div class="sheet">
     <h2>یادآوری پیامکی نوبت‌ها</h2>
     <div class="datebar" style="margin:10px 0 4px">
-      <button class="arrow" id="rPrev" aria-label="روز قبل">›</button>
-      <div class="mid"><h2 id="rTitle" style="color:var(--cream)"></h2></div>
-      <button class="arrow" id="rNext" aria-label="روز بعد">‹</button>
+      <button class="arrow" id="remPrev" aria-label="روز قبل">›</button>
+      <div class="mid"><h2 id="remTitle" style="color:var(--cream)"></h2></div>
+      <button class="arrow" id="remNext" aria-label="روز بعد">‹</button>
     </div>
     <div id="rList"></div>
     <p class="hint" style="padding:12px 4px 0">با زدن «ارسال پیامک»، برنامه پیامک گوشی با شماره مشتری و متن یادآوری باز می‌شه و فقط باید «ارسال» رو بزنی.</p>
@@ -730,7 +735,7 @@ function openBook(i){
   $("bTitle").textContent=WD[wdIdx(cur)]+" "+jText(cur)+"، ساعت "+slotLabel(i);
   bName.value=v?v.n:""; bPhone.value=v?v.p:"";
   bStatus=v?(v.s||""):"";
-  bPrice.value=v&&v.price?money(v.price):""; $("pricePanel").hidden=true;
+  bPrice.value=v&&v.price?money(v.price):""; priceOpen(false);
   bSv=new Set(v&&v.sv?v.sv:[]);
   $("bReg").checked=true;
   editLink=v&&v.next?v.next:null; nextPickMin=null;
@@ -762,10 +767,13 @@ function pickUI(id){
   const btn=document.createElement("button");btn.type="button";btn.className="pkbtn";
   const t=document.createElement("span");t.textContent=cur?cur.textContent:"—";const ar=document.createElement("i");ar.textContent="▾";btn.appendChild(t);btn.appendChild(ar);
   const list=document.createElement("div");list.className="pklist";list.hidden=true;
+  const back=document.createElement("div");back.className="pkback";back.hidden=true;
+  const ttl=document.createElement("div");ttl.className="pkt";ttl.textContent=sel.dataset.title||"انتخاب";list.appendChild(ttl);
+  const close=()=>{list.hidden=true;back.hidden=true;};back.onclick=close;
   [...sel.options].forEach(o=>{const b=document.createElement("button");b.type="button";b.textContent=o.textContent;b.disabled=o.disabled;if(o.value===sel.value)b.classList.add("on");
     b.onclick=()=>{sel.value=o.value;sel.dispatchEvent(new Event("change"));pickUI(id);};list.appendChild(b);});
-  btn.onclick=()=>{list.hidden=!list.hidden;if(!list.hidden){const on=list.querySelector(".on");if(on)list.scrollTop=Math.max(0,on.offsetTop-80);}};
-  wrap.appendChild(btn);wrap.appendChild(list);
+  btn.onclick=()=>{if(document.activeElement)document.activeElement.blur();const o=list.hidden;list.hidden=!o;back.hidden=!o;if(o){const on=list.querySelector(".on");if(on)list.scrollTop=Math.max(0,on.offsetTop-90);}};
+  wrap.appendChild(btn);wrap.appendChild(back);wrap.appendChild(list);
 }
 const optHTML=(sel,list)=>{sel.innerHTML="";list.forEach(o=>{const e=document.createElement("option");e.value=o.v;e.textContent=o.t;if(o.dis)e.disabled=true;sel.appendChild(e);});};
 /* جابه‌جایی ساعت همین نوبت (فقط برای نوبت ثبت‌شده) */
@@ -831,11 +839,12 @@ $("bNo").onclick=()=>{ bStatus=bStatus==="no"?"":"no"; paintStatus(); };
 bPrice.addEventListener("input",()=>{const d=digits(bPrice.value);bPrice.value=d?money(d):"";paintChips();});
 /* گزینه‌های سریع مبلغ: ۳۰۰ تا ۱۰۰۰ هزار تومان، هر ۵۰ تا */
 (function(){const box=$("priceChips");for(let v=300000;v<=1000000;v+=50000){const b=document.createElement("button");b.type="button";b.dataset.v=v;b.textContent=money(v)+" تومان";
-  b.onclick=()=>{bPrice.value=money(v);paintChips();$("pricePanel").hidden=true;};box.appendChild(b);}})();
+  b.onclick=()=>{bPrice.value=money(v);paintChips();priceOpen(false);};box.appendChild(b);}})();
 function paintChips(){const cur=parseInt(digits(bPrice.value))||0;document.querySelectorAll("#priceChips button").forEach(b=>b.classList.toggle("on",+b.dataset.v===cur));
   $("priceTxt").textContent=cur?money(cur)+" تومان":"انتخاب مبلغ";}
-$("priceBtn").onclick=()=>{const pnl=$("pricePanel");pnl.hidden=!pnl.hidden;};
-$("priceOk").onclick=()=>{$("pricePanel").hidden=true;};
+function priceOpen(o){$("pricePanel").hidden=!o;$("priceBack").hidden=!o;if(o){if(document.activeElement)document.activeElement.blur();const on=document.querySelector("#priceChips button.on");$("priceChips").scrollTop=on?Math.max(0,on.offsetTop-90):0;}}
+$("priceBtn").onclick=()=>priceOpen($("pricePanel").hidden);
+$("priceOk").onclick=()=>priceOpen(false);$("priceX").onclick=()=>priceOpen(false);$("priceBack").onclick=()=>priceOpen(false);
 /* خدمات */
 (function(){const box=$("svChips");SERVICES.forEach(([k,t])=>{const b=document.createElement("button");b.type="button";b.dataset.k=k;b.textContent=t;
   b.onclick=()=>{bSv.has(k)?bSv.delete(k):bSv.add(k);paintSv();};box.appendChild(b);});})();
@@ -1022,20 +1031,24 @@ function renderBd(){
 }
 
 /* ---------- گزارش ماهانه / سالانه ---------- */
-let R={mode:"month",jy:toJ(today).jy,jm:toJ(today).jm,sort:"inc"};
+let R={mode:"month",jy:toJ(today).jy,jm:toJ(today).jm,ws:addDays(today,-wdIdx(today)),sort:"inc"};
 function renderRep(){
-  ["rMonth","rYear","rAll"].forEach((id,i)=>$(id).classList.toggle("on",["month","year","all"][i]===R.mode));
+  ["rWeek","rMonth","rYear","rAll"].forEach((id,i)=>$(id).classList.toggle("on",["week","month","year","all"][i]===R.mode));
   $("sInc").classList.toggle("on",R.sort==="inc"); $("sVis").classList.toggle("on",R.sort==="vis");
   $("rNav").hidden=R.mode==="all";
-  $("rTitle").textContent=R.mode==="month"?MONTHS[R.jm-1]+" "+fa(R.jy):"سال "+fa(R.jy);
-  const vs=allVisits().filter(v=>{if(R.mode==="all")return true;const j=toJ(v.d);return j.jy===R.jy&&(R.mode==="year"||j.jm===R.jm);});
+  const we=addDays(R.ws,6);
+  $("rTitle").textContent=R.mode==="week"?jText(R.ws)+" تا "+jText(we)+" "+fa(toJ(we).jy):R.mode==="month"?MONTHS[R.jm-1]+" "+fa(R.jy):"سال "+fa(R.jy);
+  const vs=allVisits().filter(v=>{if(R.mode==="all")return true;if(R.mode==="week")return v.d>=R.ws&&v.d<=we;const j=toJ(v.d);return j.jy===R.jy&&(R.mode==="year"||j.jm===R.jm);});
   const g={};
   vs.forEach(v=>{const o=g[v.key]=g[v.key]||{key:v.key,cid:v.cid,n:0,inc:0,name:v.cid?S.customers.find(c=>c.id===v.cid).n:v.b.n,p:v.b.p};o.n++;o.inc+=v.price;});
   const rows=Object.values(g).sort((a,b)=>R.sort==="inc"?(b.inc-a.inc||b.n-a.n):(b.n-a.n||b.inc-a.inc));
   const total=vs.reduce((t,v)=>t+v.price,0);
   const sc={}; vs.forEach(v=>(v.b.sv||[]).forEach(k=>sc[k]=(sc[k]||0)+1));
   const sk=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]);
-  $("rSv").innerHTML=sk.length?'<div class="card"><h3>خدمات این بازه</h3><div class="vlist">'+sk.map(k=>'<div><span>'+svName(k)+'</span><b>'+fa(sc[k])+' بار</b></div>').join("")+'</div></div>':"";
+  let dayCard="";
+  if(R.mode==="week"){const rows=[];for(let i=0;i<7;i++){const d=addDays(R.ws,i);const t=vs.filter(v=>sameDay(v.d,d));rows.push('<div><span>'+WD[i]+" "+jText(d)+" — "+fa(t.length)+' بار</span><b>'+money(t.reduce((a,v)=>a+v.price,0))+'</b></div>');}
+    dayCard='<div class="card"><h3>درآمد هر روز هفته</h3><div class="vlist">'+rows.join("")+'</div></div>';}
+  $("rSv").innerHTML=dayCard+(sk.length?'<div class="card"><h3>خدمات این بازه</h3><div class="vlist">'+sk.map(k=>'<div><span>'+svName(k)+'</span><b>'+fa(sc[k])+' بار</b></div>').join("")+'</div></div>':"");
   $("rStats").innerHTML=
     '<div class="st"><span>مشتری</span><b>'+fa(rows.length)+'</b></div>'+
     '<div class="st came"><span>مراجعه</span><b>'+fa(vs.length)+'</b></div>'+
@@ -1043,7 +1056,7 @@ function renderRep(){
     '<div class="st income"><span>درآمد کل</span><b>'+money(total)+'<em>تومان</em></b></div>';
   const box=$("rTable"); box.innerHTML="";
   if(!rows.length){const p=document.createElement("p");p.className="hint";p.textContent="در این بازه مشتری‌ای (با وضعیت «آمد») ثبت نشده.";box.appendChild(p);return;}
-  const t=document.createElement("div");t.className="rt";
+  const t=document.createElement("div");t.className="rtab";
   const h=document.createElement("div");h.className="rr h";h.innerHTML="<span>#</span><span>مشتری</span><span style='text-align:center'>دفعات</span><span style='text-align:left'>مبلغ (تومان)</span>";t.appendChild(h);
   rows.forEach((o,i)=>{
     const b=document.createElement("button");b.className="rr"+(i<3?" top":"");
@@ -1055,10 +1068,10 @@ function renderRep(){
   });
   box.appendChild(t);
 }
-$("rMonth").onclick=()=>{R.mode="month";renderRep();};$("rYear").onclick=()=>{R.mode="year";renderRep();};$("rAll").onclick=()=>{R.mode="all";renderRep();};
+$("rWeek").onclick=()=>{R.mode="week";renderRep();};$("rMonth").onclick=()=>{R.mode="month";renderRep();};$("rYear").onclick=()=>{R.mode="year";renderRep();};$("rAll").onclick=()=>{R.mode="all";renderRep();};
 $("sInc").onclick=()=>{R.sort="inc";renderRep();};$("sVis").onclick=()=>{R.sort="vis";renderRep();};
-$("rPrev").onclick=()=>{if(R.mode==="month"){R.jm--;if(R.jm<1){R.jm=12;R.jy--;}}else R.jy--;renderRep();};
-$("rNext").onclick=()=>{if(R.mode==="month"){R.jm++;if(R.jm>12){R.jm=1;R.jy++;}}else R.jy++;renderRep();};
+$("rPrev").onclick=()=>{if(R.mode==="week")R.ws=addDays(R.ws,-7);else if(R.mode==="month"){R.jm--;if(R.jm<1){R.jm=12;R.jy--;}}else R.jy--;renderRep();};
+$("rNext").onclick=()=>{if(R.mode==="week")R.ws=addDays(R.ws,7);else if(R.mode==="month"){R.jm++;if(R.jm>12){R.jm=1;R.jy++;}}else R.jy++;renderRep();};
 
 /* ---------- شیت مشتری ---------- */
 let editCust=null;
@@ -1168,7 +1181,7 @@ async function readHours(){
 /* ---------- یادآوری پیامکی ---------- */
 let remDate=addDays(today,1);
 function renderRem(){
-  $("rTitle").textContent=WD[wdIdx(remDate)]+" "+jText(remDate);
+  $("remTitle").textContent=WD[wdIdx(remDate)]+" "+jText(remDate);
   const d=dayB(iso(remDate)), el=$("rList"); el.innerHTML="";
   const idxs=Object.keys(d).map(Number).sort((a,b)=>a-b).filter(i=>!d[i].s);
   if(!idxs.length){const p=document.createElement("p");p.className="hint";p.textContent="نوبت فعالی برای این روز ثبت نشده.";el.appendChild(p);return;}
@@ -1189,8 +1202,8 @@ function renderRem(){
   });
 }
 $("remBtn").onclick=()=>{ remDate=addDays(today,1); renderRem(); $("rVeil").classList.add("open"); };
-$("rPrev").onclick=()=>{remDate=addDays(remDate,-1);renderRem();};
-$("rNext").onclick=()=>{remDate=addDays(remDate,1);renderRem();};
+$("remPrev").onclick=()=>{remDate=addDays(remDate,-1);renderRem();};
+$("remNext").onclick=()=>{remDate=addDays(remDate,1);renderRem();};
 $("rClose").onclick=()=>$("rVeil").classList.remove("open");
 $("rVeil").addEventListener("click",e=>{if(e.target===$("rVeil"))$("rVeil").classList.remove("open");});
 $("tplBd").addEventListener("change",async()=>{ S.settings.tplBd=$("tplBd").value.trim()||DEFAULT_TPL_BD; await save(); });
@@ -1268,7 +1281,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){closeBook();closeCust();$("rVeil").classList.remove("open");} });
 
-load().then(()=>{ $("tpl").value=S.settings.tpl||DEFAULT_TPL; $("tplNext").value=S.settings.tplNext||DEFAULT_TPL_NEXT; $("tplRemind").value=S.settings.tplRemind||DEFAULT_TPL_REMIND; $("tplBd").value=S.settings.tplBd||DEFAULT_TPL_BD; initHours(); render(); ntStatus(); notifyBirthdays(); syncBdToSW(); if(ntOK()&&Notification.permission==="granted")regPeriodic(); });
+load().then(()=>{ $("tpl").value=S.settings.tpl||DEFAULT_TPL; $("tplNext").value=S.settings.tplNext||DEFAULT_TPL_NEXT; $("tplRemind").value=S.settings.tplRemind||DEFAULT_TPL_REMIND; $("tplBd").value=S.settings.tplBd||DEFAULT_TPL_BD; initHours(); {const v=document.createElement("p");v.className="hint";v.textContent="نسخه برنامه: ۸";$("vCust").appendChild(v);} render(); ntStatus(); notifyBirthdays(); syncBdToSW(); if(ntOK()&&Notification.permission==="granted")regPeriodic(); });
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 </script>
 </body>
