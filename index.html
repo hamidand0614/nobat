@@ -145,7 +145,7 @@
   .sheet h2{font-size:17px;color:var(--gold);margin-bottom:6px}
   .sheet label.l{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
   .sugg{margin-top:6px;border:1px solid var(--gold-soft);border-radius:10px;overflow:hidden;background:var(--panel2)}
-  .sugg button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:11px 13px;background:none;border:none;border-bottom:1px solid var(--line);text-align:right;font-size:15px}
+  .sugg button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 13px;background:none;border:none;border-bottom:1px solid var(--line);text-align:right;font-size:15px}
   .sugg button:last-child{border-bottom:none}
   .sugg button span{direction:ltr;color:var(--muted);font-size:13px}
   .chk{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:14px;color:var(--cream)}
@@ -259,6 +259,10 @@
   .lockmsg{min-height:20px;color:var(--danger);font-size:13px}
   .lockbox button.lk2{background:none;border:none;color:var(--muted);font-size:13px;padding:8px}
   .shake{animation:shake .35s}@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  .sugg button .sn{flex:1;text-align:right;font-weight:700}
+  .whorow{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--gold-soft);background:linear-gradient(90deg,#1d1808,var(--panel2))}
+  .whorow .wt{flex:1;min-width:0}.whorow .wt b{display:block;font-size:16px}.whorow .wt small{color:var(--muted);font-size:12px}
+  .whorow .vip{flex:none;padding:3px 10px;border-radius:20px;background:var(--gold);color:#16130a;font-size:12px;font-weight:800}
   .nextbox{margin-top:14px;border:1px solid var(--gold-soft);border-radius:12px;padding:12px;background:#1a1608}
   .nextbox .chk{margin-top:0;font-weight:700;color:var(--gold)}
   .nextline{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px}
@@ -460,6 +464,7 @@
     <div class="sugg" id="sugg" hidden></div>
     <label class="l" for="bPhone">شماره موبایل</label>
     <input type="tel" id="bPhone" class="ltr" inputmode="tel" autocomplete="off" maxlength="15" placeholder="09...">
+    <div class="whorow" id="bWho" hidden></div>
     <div class="memobox" id="bMemo" hidden></div>
     <div id="moveRow" hidden>
       <label class="l" for="bMoveTime">ساعت این نوبت (برای جابه‌جایی همین روز)</label>
@@ -750,6 +755,7 @@ function renderDay(){
     if(v&&v.s==="no")h+='<span class="tag">نیامد</span>';
     if(v&&v.auto&&!v.s)h+='<span class="tag" style="background:var(--panel2);color:var(--gold)">خودکار</span>';
     b.innerHTML=h;
+    if(v){ const cc=findCust(v.n,v.p); if(cc&&cc.photo){const av=avatar(cc,36);av.style.margin="auto 10px auto 0";b.insertBefore(av,b.querySelector(".who"));} }
     if(v){ b.querySelector(".n").textContent=v.n; if(v.p)b.querySelector(".p").textContent=v.p; if(v.sv&&v.sv.length)b.querySelector(".sv").textContent=v.sv.map(svName).join("، "); }
     b.onclick=()=>openBook(i);
     el.appendChild(b);
@@ -958,7 +964,16 @@ function paintSv(){document.querySelectorAll("#svChips button").forEach(b=>b.cla
 function svSum(){let t=0;bSv.forEach(k=>{t+=(S.settings.svPrice&&S.settings.svPrice[k])||0;});return t;}
 function paintSvSuggest(){const t=svSum(),b=$("svSuggest");b.hidden=!t;if(t)b.textContent="جمع خدمات انتخاب‌شده: "+money(t)+" تومان — برای ثبت این مبلغ بزن";}
 $("svSuggest").onclick=()=>{bPrice.value=money(svSum());paintChips();};
-function updateMemo(){const c=findCust(bName.value,bPhone.value),el=$("bMemo");if(c&&c.note){el.hidden=false;el.textContent="📝 "+c.note;}else el.hidden=true;}
+function updateMemo(){
+  const c=findCust(bName.value,bPhone.value),el=$("bMemo"),w=$("bWho");
+  if(c&&c.note){el.hidden=false;el.textContent="📝 "+c.note;}else el.hidden=true;
+  w.innerHTML="";w.hidden=!c; if(!c)return;
+  const vs=allVisits().filter(v=>v.cid===c.id), inc=vs.reduce((t,v)=>t+v.price,0);
+  w.appendChild(avatar(c,50));
+  const t=document.createElement("div");t.className="wt";const b=document.createElement("b");b.textContent=c.n;const sm=document.createElement("small");
+  sm.textContent="مشتری ثابت — "+(vs.length?fa(vs.length)+" بار آمده، جمعاً "+money(inc)+" تومان":"هنوز نیامده");t.appendChild(b);t.appendChild(sm);w.appendChild(t);
+  if(vs.length>=10||inc>=5000000){const v=document.createElement("span");v.className="vip";v.textContent="VIP";w.appendChild(v);}
+}
 bName.addEventListener("input",updateMemo);bPhone.addEventListener("input",updateMemo);
 
 /* پیشنهاد مشتری هنگام تایپ نام یا شماره */
@@ -972,7 +987,7 @@ function suggest(){
   res.slice(0,7).forEach(({c,ph})=>{
     const b=document.createElement("button"); b.type="button";
     const n=document.createElement("b"); n.textContent=c.n; const p=document.createElement("span"); p.textContent=ph;
-    b.appendChild(n); b.appendChild(p);
+    n.className="sn"; b.appendChild(avatar(c,38)); b.appendChild(n); b.appendChild(p);
     b.onclick=()=>{ bName.value=c.n; bPhone.value=ph; pickedId=c.id; box.hidden=true; $("bReg").checked=false; refreshMsg(); updateMemo(); };
     box.appendChild(b);
   });
@@ -1550,7 +1565,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){closeBook();closeCust();$("rVeil").classList.remove("open");} });
 
-load().then(()=>{ S.expenses=S.expenses||[]; S.settings.svPrice=S.settings.svPrice||{}; if(S.settings.pin)showLock("unlock"); $("tplMiss").value=S.settings.tplMiss||DEFAULT_TPL_MISS; loadSvPrices(); pinStatus(); $("tpl").value=S.settings.tpl||DEFAULT_TPL; $("tplNext").value=S.settings.tplNext||DEFAULT_TPL_NEXT; $("tplRemind").value=S.settings.tplRemind||DEFAULT_TPL_REMIND; $("tplBd").value=S.settings.tplBd||DEFAULT_TPL_BD; initHours(); {const v=document.createElement("p");v.className="hint";v.textContent="نسخه برنامه: ۱۰";$("vCust").appendChild(v);} render(); ntStatus(); notifyBirthdays(); syncBdToSW(); if(ntOK()&&Notification.permission==="granted")regPeriodic(); });
+load().then(()=>{ S.expenses=S.expenses||[]; S.settings.svPrice=S.settings.svPrice||{}; if(S.settings.pin)showLock("unlock"); $("tplMiss").value=S.settings.tplMiss||DEFAULT_TPL_MISS; loadSvPrices(); pinStatus(); $("tpl").value=S.settings.tpl||DEFAULT_TPL; $("tplNext").value=S.settings.tplNext||DEFAULT_TPL_NEXT; $("tplRemind").value=S.settings.tplRemind||DEFAULT_TPL_REMIND; $("tplBd").value=S.settings.tplBd||DEFAULT_TPL_BD; initHours(); {const v=document.createElement("p");v.className="hint";v.textContent="نسخه برنامه: ۱۱";$("vCust").appendChild(v);} render(); ntStatus(); notifyBirthdays(); syncBdToSW(); if(ntOK()&&Notification.permission==="granted")regPeriodic(); });
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 </script>
 </body>
