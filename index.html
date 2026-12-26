@@ -384,6 +384,7 @@
       <button class="add" id="cAdd">+ مشتری</button>
     </div>
     <div class="card" id="bdCard" hidden style="margin:0 0 12px"><h3>🎂 تولدهای نزدیک (۱۴ روز آینده)</h3><div id="bdList"></div></div>
+    <button class="remind" id="tripBtn" style="margin:0 0 12px">✈ پیام قبل از سفر به همه‌ی مشتری‌ها</button>
     <div class="card" id="lapseCard" hidden style="margin:0 0 12px"><h3>⏰ مدتیه نیومدن</h3>
       <div class="lapsebar"><span>بیشتر از</span><select id="lapseDays"><option value="15">۱۵ روز</option><option value="20">۲۰ روز</option><option value="30">۳۰ روز</option><option value="45">۴۵ روز</option><option value="60">۶۰ روز</option><option value="90">۹۰ روز</option></select><span>نیومدن</span></div>
       <div id="lapseList"></div>
@@ -596,11 +597,12 @@
 <div class="veil" id="gVeil" role="dialog" aria-modal="true" aria-labelledby="gTitle">
   <div class="sheet">
     <h2 id="gTitle">پیام گروهی</h2>
-    <div id="gDaysRow" class="lapsebar" style="margin-top:8px"><span>مشتری‌هایی که بیشتر از</span><select id="gDays"><option value="15">۱۵</option><option value="20">۲۰</option><option value="30" selected>۳۰</option><option value="45">۴۵</option><option value="60">۶۰</option><option value="90">۹۰</option></select><span>روز نیومدن</span></div>
+    <div id="gDaysRow" class="lapsebar" style="margin-top:8px"><span>شامل:</span><select id="gDays" style="flex:1"><option value="0">همه‌ی مشتری‌ها (کل مخاطبان)</option><option value="15">نیومدن بیش از ۱۵ روز</option><option value="20">نیومدن بیش از ۲۰ روز</option><option value="30" selected>نیومدن بیش از ۳۰ روز</option><option value="45">نیومدن بیش از ۴۵ روز</option><option value="60">نیومدن بیش از ۶۰ روز</option><option value="90">نیومدن بیش از ۹۰ روز</option></select></div>
     <div class="seg3" id="gPre" style="grid-template-columns:1fr 1fr;margin-top:8px"><button data-t="miss" class="on">مدتی گذشته</button><button data-t="trip">قبل از سفر</button></div>
     <textarea id="gText" rows="5"></textarea>
     <div class="row2"><button id="gAll">انتخاب همه</button><button id="gNone">هیچ‌کدوم</button></div>
     <div class="note" id="gSum" style="color:var(--gold)"></div>
+    <a class="go" id="gNext" href="#" hidden style="margin:8px 0"></a>
     <div id="gList"></div>
     <p style="font-size:12px;color:var(--muted);line-height:1.8;margin-top:8px">برای هر نفر روی «✉ ارسال» بزن؛ برنامه پیامک گوشی با شماره و متنش باز می‌شه و فقط «ارسال» رو می‌زنی. پیام‌ها جدا جدا می‌رن و مشتری‌ها شماره همدیگه رو نمی‌بینن.</p>
     <div class="actions"><button id="gClose">بستن</button></div>
@@ -1735,8 +1737,13 @@ function gTpl(){return G.pre==="miss"?(S.settings.tplMiss||DEFAULT_TPL_MISS):(S.
 function gBuild(){
   const cs=custStatsMap(),out=[];
   if(G.mode==="lapse"){
-    const N=parseInt($("gDays").value)||30,fut=futureMap();
-    S.customers.forEach(c=>{const st=cs[c.id];if(!st||!st.last||fut[c.id])return;const days=Math.round((today-st.last)/864e5);if(days>=N)out.push({key:"c"+c.id,c,name:c.n,phone:custPhones(c)[0]||"",days});});
+    const N=parseInt($("gDays").value),fut=futureMap();
+    if(N===0){
+      S.customers.forEach(c=>{const st=cs[c.id],days=(st&&st.last)?Math.max(0,Math.round((today-st.last)/864e5)):-1;out.push({key:"c"+c.id,c,name:c.n,phone:custPhones(c)[0]||"",days});});
+    }else{
+      const NN=N||30;
+      S.customers.forEach(c=>{const st=cs[c.id];if(!st||!st.last||fut[c.id])return;const days=Math.round((today-st.last)/864e5);if(days>=NN)out.push({key:"c"+c.id,c,name:c.n,phone:custPhones(c)[0]||"",days});});
+    }
   }else{
     const seen={},day=dayB(iso(cur));
     Object.keys(day).forEach(i=>{const b=day[i];if(b.s!=="came")return;const c=findCust(b.n,b.p),key=c?"c"+c.id:"n"+(digits(b.p)||norm(b.n));if(seen[key])return;seen[key]=1;
@@ -1756,7 +1763,7 @@ function renderG(){
     const cb=document.createElement("input");cb.type="checkbox";cb.checked=G.sel.has(x.key);cb.setAttribute("aria-label","انتخاب "+x.name);
     cb.onchange=()=>{cb.checked?G.sel.add(x.key):G.sel.delete(x.key);renderG();};r.appendChild(cb);
     if(x.c)r.appendChild(avatar(x.c,36));
-    const t=document.createElement("div");t.className="t";const nm=document.createElement("b");nm.textContent=x.name;const sm=document.createElement("small");sm.textContent=fa(x.days)+" روز از آخرین مراجعه"+(x.phone?"":" — بدون شماره");t.appendChild(nm);t.appendChild(sm);r.appendChild(t);
+    const t=document.createElement("div");t.className="t";const nm=document.createElement("b");nm.textContent=x.name;const sm=document.createElement("small");sm.textContent=(x.days<0?"هنوز مراجعه نکرده":fa(x.days)+" روز از آخرین مراجعه")+(x.phone?"":" — بدون شماره");t.appendChild(nm);t.appendChild(sm);r.appendChild(t);
     const on=G.sel.has(x.key);if(on)selN++;
     if(on&&digits(x.phone).length>=10){const a=document.createElement("a");a.href=smsHref(x.phone,fillMiss(tpl,x.name,x.days));a.textContent=G.sent.has(x.key)?"ارسال شد ✓":"✉ ارسال";
       a.onclick=()=>{G.sent.add(x.key);setTimeout(renderG,500);};r.appendChild(a);}
@@ -1764,6 +1771,10 @@ function renderG(){
     box.appendChild(r);
   });
   $("gSum").textContent=fa(selN)+" نفر از "+fa(list.length)+" نفر انتخاب شده";
+  const nx=list.find(x=>G.sel.has(x.key)&&!G.sent.has(x.key)&&digits(x.phone).length>=10),left=list.filter(x=>G.sel.has(x.key)&&!G.sent.has(x.key)&&digits(x.phone).length>=10).length,gn=$("gNext");
+  gn.hidden=!(selN>0);
+  if(nx){gn.classList.remove("off");gn.href=smsHref(nx.phone,fillMiss(tpl,nx.name,Math.max(0,nx.days)));gn.textContent="✉ ارسال به نفر بعدی: "+nx.name+" ("+fa(left)+" نفر مونده)";gn.onclick=()=>{G.sent.add(nx.key);setTimeout(renderG,500);};}
+  else if(selN>0){gn.removeAttribute("href");gn.classList.add("off");gn.textContent="همه‌ی انتخاب‌شده‌ها ارسال شد ✓";gn.onclick=e=>e.preventDefault();}
 }
 function openGroup(mode,pre){
   G={mode,pre:pre||"miss",sel:new Set(),sent:new Set(),init:false};
@@ -1772,7 +1783,7 @@ function openGroup(mode,pre){
   document.querySelectorAll("#gPre button").forEach(b=>b.classList.toggle("on",b.dataset.t===G.pre));
   $("gText").value=gTpl();renderG();$("gVeil").classList.add("open");
 }
-document.querySelectorAll("#gPre button").forEach(b=>b.onclick=()=>{G.pre=b.dataset.t;document.querySelectorAll("#gPre button").forEach(x=>x.classList.toggle("on",x===b));$("gText").value=gTpl();renderG();});
+document.querySelectorAll("#gPre button").forEach(b=>b.onclick=()=>{G.pre=b.dataset.t;if(G.mode==="lapse"&&G.pre==="trip"){$("gDays").value="0";G.init=false;}document.querySelectorAll("#gPre button").forEach(x=>x.classList.toggle("on",x===b));$("gText").value=gTpl();renderG();});
 $("gText").addEventListener("input",renderG);
 $("gText").addEventListener("change",async()=>{const k=G.pre==="miss"?"tplMiss":"tplTrip";S.settings[k]=$("gText").value.trim()||(G.pre==="miss"?DEFAULT_TPL_MISS:DEFAULT_TPL_TRIP);if(G.pre==="miss")$("tplMiss").value=S.settings.tplMiss;await save();});
 $("gDays").addEventListener("change",()=>{G.init=false;renderG();});
@@ -1781,6 +1792,7 @@ $("gNone").onclick=()=>{G.sel=new Set();renderG();};
 $("gClose").onclick=()=>$("gVeil").classList.remove("open");
 $("gVeil").addEventListener("click",e=>{if(e.target===$("gVeil"))$("gVeil").classList.remove("open");});
 $("lapseGroup").onclick=()=>{$("gDays").value=String(S.settings.lapseDays||30);if(![...$("gDays").options].some(o=>o.value===$("gDays").value))$("gDays").value="30";openGroup("lapse","miss");};
+$("tripBtn").onclick=()=>{$("gDays").value="0";openGroup("lapse","trip");};
 document.querySelectorAll("#agoChips button").forEach(b=>b.onclick=()=>{cur=addDays(today,-parseInt(b.dataset.n));setTab("day");});
 function updatePastBtn(){const b=$("pastBtn");const has=Object.values(dayB(iso(cur))).some(x=>x.s==="came");b.hidden=!(cur<today&&has);}
 $("pastBtn").onclick=()=>openGroup("day","miss");
@@ -1941,7 +1953,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){closeBook();closeCust();$("rVeil").classList.remove("open");} });
 
-load().then(()=>{ applyTheme(); S.expenses=S.expenses||[]; S.settings.svPrice=S.settings.svPrice||{}; if(S.settings.pin)showLock("unlock"); $("tplMiss").value=S.settings.tplMiss||DEFAULT_TPL_MISS; loadSvPrices(); loadLoyalty(); pinStatus(); $("tpl").value=S.settings.tpl||DEFAULT_TPL; $("tplNext").value=S.settings.tplNext||DEFAULT_TPL_NEXT; $("tplRemind").value=S.settings.tplRemind||DEFAULT_TPL_REMIND; $("tplBd").value=S.settings.tplBd||DEFAULT_TPL_BD; initHours(); {const v=document.createElement("p");v.className="hint";v.textContent="نسخه برنامه: ۱۵";$("vCust").appendChild(v);} render(); ntStatus(); notifyBirthdays(); syncBdToSW(); if(ntOK()&&Notification.permission==="granted")regPeriodic(); });
+load().then(()=>{ applyTheme(); S.expenses=S.expenses||[]; S.settings.svPrice=S.settings.svPrice||{}; if(S.settings.pin)showLock("unlock"); $("tplMiss").value=S.settings.tplMiss||DEFAULT_TPL_MISS; loadSvPrices(); loadLoyalty(); pinStatus(); $("tpl").value=S.settings.tpl||DEFAULT_TPL; $("tplNext").value=S.settings.tplNext||DEFAULT_TPL_NEXT; $("tplRemind").value=S.settings.tplRemind||DEFAULT_TPL_REMIND; $("tplBd").value=S.settings.tplBd||DEFAULT_TPL_BD; initHours(); {const v=document.createElement("p");v.className="hint";v.textContent="نسخه برنامه: ۱۶";$("vCust").appendChild(v);} render(); ntStatus(); notifyBirthdays(); syncBdToSW(); if(ntOK()&&Notification.permission==="granted")regPeriodic(); });
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 </script>
 </body>
